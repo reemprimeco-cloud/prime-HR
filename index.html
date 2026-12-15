@@ -424,6 +424,38 @@ html[dir="ltr"] .num{direction:ltr;}
   .slip-net b{font-size:15pt;color:#0d2b5e;}
 }
 
+/* Attendance */
+.att-upload{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:auto;}
+.att-set-btn{width:auto;min-height:40px;}
+.att-meta{font-size:.78rem;color:var(--text-muted);margin:0 0 12px;line-height:1.7;}
+.link-btn{background:none;border:none;padding:0;font:inherit;color:var(--red);text-decoration:underline;cursor:pointer;}
+.att-h{margin-top:18px;}
+.att-table tr.att-flag td:first-child{box-shadow:inset -3px 0 0 var(--amber);}
+[dir="ltr"] .att-table tr.att-flag td:first-child{box-shadow:inset 3px 0 0 var(--amber);}
+.att-table tr.att-unlinked td{color:var(--text-muted);}
+.att-table .tone-warn{color:var(--amber);} .att-table .tone-bad{color:var(--red);} .att-table .tone-ok{color:var(--green);}
+.att-sug .up{color:var(--green);font-weight:700;} .att-sug .down{color:var(--red);font-weight:700;}
+.ok-note{color:var(--green) !important;font-weight:700;}
+.att-actions{flex-wrap:wrap;gap:6px;}
+.btn-outline.att-mini{width:auto;padding:6px 10px;font-size:.76rem;min-height:32px;}
+.att-total td{background:#f7f9fc;}
+.att-pt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 8px;}
+.att-pt-head .sub-h{margin:0;}
+.att-pt-head .btn-outline{width:auto;}
+.att-map li{align-items:center;}
+.att-map select{max-width:240px;}
+.att-days{min-width:0;font-size:.82rem;}
+.att-days th,.att-days td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:start;vertical-align:top;}
+.att-days tr.att-off td{color:var(--text-muted);background:#fafbfc;}
+.att-days .tone-warn{color:var(--amber);font-weight:700;} .att-days .tone-bad{color:var(--red);font-weight:700;} .att-days .tone-ok{color:var(--green);font-weight:700;}
+.att-days small{color:var(--text-muted);}
+.att-detail .modal-body{max-height:65vh;overflow:auto;}
+.att-days-pick{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.85rem;}
+.att-days-pick label,.att-check{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.85rem;margin:0 14px 6px 0;}
+.att-rates{display:flex;gap:8px;} .att-rates input{flex:1;min-width:0;}
+.att-empty .empty-state{padding-top:28px;}
+.stackable tr.att-total td:empty{display:none;}
+
 /* Payroll */
 .pay-in{width:96px !important;min-height:38px;padding:7px 9px !important;font-size:.9rem !important;text-align:end;direction:ltr;}
 .pay-net b{color:var(--navy);font-weight:800;}
@@ -837,6 +869,10 @@ body.drawer-open{overflow:hidden;}
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
     <span data-i18n="nav_leave">الإجازات</span>
   </button>
+  <button class="tab-btn" data-tab="attendance">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 11c0 3-1 6-3 8"/><path d="M8 7.5A5 5 0 0 1 17 11c0 2.5-.4 5-1.5 7"/><path d="M5 10a7 7 0 0 1 13.5-2.5"/><path d="M12 15c0 1.5-.3 3-1 4.5"/><circle cx="12" cy="11" r=".5"/></svg>
+    <span data-i18n="nav_att">الحضور والبصمة</span>
+  </button>
 </nav>
 
 
@@ -847,6 +883,7 @@ body.drawer-open{overflow:hidden;}
   <section id="tab-eos" class="tab-panel" style="display:none"></section>
   <section id="tab-payroll" class="tab-panel" style="display:none"></section>
   <section id="tab-leave" class="tab-panel" style="display:none"></section>
+  <section id="tab-attendance" class="tab-panel" style="display:none"></section>
   <section id="tab-admin" class="tab-panel" style="display:none"></section>
 </div>
 
@@ -928,7 +965,7 @@ const TR = {
   nav_settings: {ar:'الإعدادات', en:'Settings'},
   guide_title: {ar:'دليل الاستخدام', en:'User guide'},
   guide_short: {ar:'الدليل', en:'Guide'},
-  guide_html: {ar:"<section class=\"g-sec\"><h3>كل شهر: الرواتب</h3><ol>\n<li>افتح <b>الرواتب</b> واختر الشهر. البرنامج يحسب راتب كل موظف تلقائياً.</li>\n<li>عدّل ما يخص هذا الشهر فقط: <b>إضافة</b> مع السبب، <b>قسط سلفة</b>، <b>خصم</b> مع السبب، <b>مؤجل</b> إذا حوّلت أقل من الراتب، أو <b>سداد دين</b> إذا عوّضت ديناً سابقاً.</li>\n<li>راجع الأسباب تحت «الصافي» لكل موظف، فهي تشرح لماذا يختلف المبلغ عن راتبه الشهري.</li>\n<li>نزّل <b>ملف NBK</b> وارفعه في خدمة الرواتب في البنك.</li>\n<li>بعد التحويل اضغط <b>اعتماد الشهر</b>. تُسجَّل الأقساط والديون ويُقفل الشهر حتى لا يُحسب شيء مرتين.</li>\n<li>اطبع <b>القسائم</b> ووقّعها مع الموظفين إن رغبت.</li>\n</ol><button type=\"button\" class=\"btn-outline\" data-action=\"guide-go\" data-tab=\"payroll\">افتح الرواتب</button></section>\n<section class=\"g-sec\"><h3>عند حدوث أي شيء (سجّله في يومه)</h3><ul class=\"g-map\">\n<li><b>موظف جديد</b><span>الموظفون ← إضافة موظف: الراتب، تاريخ التعيين، البطاقة المدنية، حساب البنك، المسمى.</span></li>\n<li><b>سلفة أو مخالفة</b><span>السلف والخصومات ← إضافة. تُخصم من الراتب عندما تكتب القسط في كشف الشهر.</span></li>\n<li><b>إجازة</b><span>الإجازات ← إضافة. يُحسب المدفوع وبدون أجر تلقائياً. اطبع نموذج الإجازة للتوقيع.</span></li>\n<li><b>شهادة راتب أو خبرة</b><span>اضغط اسم الموظف ← شهادة راتب / شهادة خبرة ← طباعة.</span></li>\n<li><b>زيادة راتب</b><span>اضغط اسم الموظف ← تعديل ← غيّر الراتب.</span></li>\n<li><b>استقالة أو إنهاء خدمة</b><span>اضغط اسم الموظف ← إنهاء الخدمة ← النوع والتاريخ ← طباعة الكشف (المخالصة).</span></li>\n<li><b>صرف مكافأة نهاية الخدمة</b><span>نهاية الخدمة ← تسجيل دفعة.</span></li>\n<li><b>تجديد إقامة أو جواز</b><span>اضغط اسم الموظف ← تعديل ← الوثائق ← التاريخ الجديد.</span></li>\n</ul></section>\n<section class=\"g-sec\"><h3>نظرة سريعة كل بضعة أيام</h3><p><b>لوحة التحكم</b> فيها قسم «متابعات»: كشف شهر لم يُعتمد، من له دين على الشركة، من في إجازة ومتى يعود، من سيكمل 6 أشهر أو 3 أو 5 سنوات (تتغير حقوقه بالقانون)، والإقامات والجوازات التي تنتهي خلال 60 يوماً.</p>\n<button type=\"button\" class=\"btn-outline\" data-action=\"guide-go\" data-tab=\"dashboard\">افتح لوحة التحكم</button></section>\n<section class=\"g-sec\"><h3>أهم 3 قواعد</h3><ol>\n<li><b>سجّل الشيء يوم يحدث</b>، لا في آخر الشهر: السلفة يوم تُطلب، والإجازة قبل أن تبدأ.</li>\n<li><b>لا تعتمد الشهر إلا بعد التحويل الفعلي</b>، والأرقام مطابقة لما حُوّل.</li>\n<li><b>إذا أخطأت</b> عدّل السجل أو احذفه، وللشهر المعتمد زر «إلغاء الاعتماد» يعيد كل شيء كما كان.</li>\n</ol></section>\n<section class=\"g-sec g-help\"><h3>تحتاج مساعدة؟</h3><p>فريق Prime معك مباشرة على واتساب.</p>\n<a class=\"btn-outline\" href=\"https://wa.me/96565068000\" target=\"_blank\" rel=\"noopener\">واتساب: 65068000</a></section>", en:"<section class=\"g-sec\"><h3>Every month: payroll</h3><ol>\n<li>Open <b>Payroll</b> and pick the month. Each salary is calculated automatically.</li>\n<li>Enter this month\u2019s items only: an <b>addition</b> with a reason, a <b>loan installment</b>, a <b>deduction</b> with a reason, <b>deferred</b> if you pay less than the salary, or <b>debt repaid</b> when you pay back an earlier debt.</li>\n<li>Check the reasons under \u201cNet\u201d: they explain why each amount differs from the monthly salary.</li>\n<li>Download the <b>NBK file</b> and upload it to the bank\u2019s payroll service.</li>\n<li>After the transfer, press <b>Approve the month</b>. Installments and debts are recorded and the month is locked so nothing counts twice.</li>\n<li>Print <b>payslips</b> for employees to sign if you like.</li>\n</ol><button type=\"button\" class=\"btn-outline\" data-action=\"guide-go\" data-tab=\"payroll\">Open payroll</button></section>\n<section class=\"g-sec\"><h3>When something happens (record it the same day)</h3><ul class=\"g-map\">\n<li><b>New employee</b><span>Employees \u2192 Add employee: salary, hire date, civil ID, bank account, job title.</span></li>\n<li><b>Advance or fine</b><span>Loans & deductions \u2192 Add. It is deducted when you enter the installment in the month\u2019s payroll.</span></li>\n<li><b>Leave</b><span>Leave \u2192 Add. Paid and unpaid days are worked out automatically. Print the leave form to sign.</span></li>\n<li><b>Salary or experience certificate</b><span>Click the employee \u2192 Salary / Experience certificate \u2192 Print.</span></li>\n<li><b>Pay rise</b><span>Click the employee \u2192 Edit \u2192 change the salary.</span></li>\n<li><b>Resignation or termination</b><span>Click the employee \u2192 End service \u2192 type and date \u2192 Print statement.</span></li>\n<li><b>End-of-service payment</b><span>End of service \u2192 Record payment.</span></li>\n<li><b>Residency or passport renewal</b><span>Click the employee \u2192 Edit \u2192 Documents \u2192 new date.</span></li>\n</ul></section>\n<section class=\"g-sec\"><h3>A quick look every few days</h3><p>The <b>Dashboard</b> has a \u201cFollow-ups\u201d list: unapproved payroll, who the company owes, who is on leave and when they return, who is reaching 6 months or 3 / 5 years (their rights change by law), and documents expiring within 60 days.</p>\n<button type=\"button\" class=\"btn-outline\" data-action=\"guide-go\" data-tab=\"dashboard\">Open dashboard</button></section>\n<section class=\"g-sec\"><h3>Three rules</h3><ol>\n<li><b>Record things the day they happen</b>, not at month end.</li>\n<li><b>Approve a month only after the actual transfer</b>, with figures matching what was paid.</li>\n<li><b>If you make a mistake</b>, edit or delete the record; an approved month has \u201cUndo approval\u201d.</li>\n</ol></section>\n<section class=\"g-sec g-help\"><h3>Need help?</h3><p>The Prime team is on WhatsApp.</p>\n<a class=\"btn-outline\" href=\"https://wa.me/96565068000\" target=\"_blank\" rel=\"noopener\">WhatsApp: 65068000</a></section>"},
+  guide_html: {ar:"<section class=\"g-sec\"><h3>كل شهر: الرواتب</h3><ol>\n<li>افتح <b>الرواتب</b> واختر الشهر. البرنامج يحسب راتب كل موظف تلقائياً.</li>\n<li>عدّل ما يخص هذا الشهر فقط: <b>إضافة</b> مع السبب، <b>قسط سلفة</b>، <b>خصم</b> مع السبب، <b>مؤجل</b> إذا حوّلت أقل من الراتب، أو <b>سداد دين</b> إذا عوّضت ديناً سابقاً.</li>\n<li>راجع الأسباب تحت «الصافي» لكل موظف، فهي تشرح لماذا يختلف المبلغ عن راتبه الشهري.</li>\n<li>نزّل <b>ملف NBK</b> وارفعه في خدمة الرواتب في البنك.</li>\n<li>بعد التحويل اضغط <b>اعتماد الشهر</b>. تُسجَّل الأقساط والديون ويُقفل الشهر حتى لا يُحسب شيء مرتين.</li>\n<li>اطبع <b>القسائم</b> ووقّعها مع الموظفين إن رغبت.</li>\n</ol><button type=\"button\" class=\"btn-outline\" data-action=\"guide-go\" data-tab=\"payroll\">افتح الرواتب</button></section>\n<section class=\"g-sec\"><h3>عند حدوث أي شيء (سجّله في يومه)</h3><ul class=\"g-map\">\n<li><b>موظف جديد</b><span>الموظفون ← إضافة موظف: الراتب، تاريخ التعيين، البطاقة المدنية، حساب البنك، المسمى.</span></li>\n<li><b>سلفة أو مخالفة</b><span>السلف والخصومات ← إضافة. تُخصم من الراتب عندما تكتب القسط في كشف الشهر.</span></li>\n<li><b>إجازة</b><span>الإجازات ← إضافة. يُحسب المدفوع وبدون أجر تلقائياً. اطبع نموذج الإجازة للتوقيع.</span></li>\n<li><b>شهادة راتب أو خبرة</b><span>اضغط اسم الموظف ← شهادة راتب / شهادة خبرة ← طباعة.</span></li>\n<li><b>الحضور والدوام الإضافي</b><span>الحضور والبصمة ← رفع ملف البصمة. يظهر من تأخر ومن عمل إضافي. لا يتغير الراتب إلا إذا ضغطت «أضف للرواتب». والبارت تايم يُحسب بالساعة في نفس الصفحة.</span></li>\n<li><b>زيادة راتب</b><span>اضغط اسم الموظف ← تعديل ← غيّر الراتب.</span></li>\n<li><b>استقالة أو إنهاء خدمة</b><span>اضغط اسم الموظف ← إنهاء الخدمة ← النوع والتاريخ ← طباعة الكشف (المخالصة).</span></li>\n<li><b>صرف مكافأة نهاية الخدمة</b><span>نهاية الخدمة ← تسجيل دفعة.</span></li>\n<li><b>تجديد إقامة أو جواز</b><span>اضغط اسم الموظف ← تعديل ← الوثائق ← التاريخ الجديد.</span></li>\n</ul></section>\n<section class=\"g-sec\"><h3>نظرة سريعة كل بضعة أيام</h3><p><b>لوحة التحكم</b> فيها قسم «متابعات»: كشف شهر لم يُعتمد، من له دين على الشركة، من في إجازة ومتى يعود، من سيكمل 6 أشهر أو 3 أو 5 سنوات (تتغير حقوقه بالقانون)، والإقامات والجوازات التي تنتهي خلال 60 يوماً.</p>\n<button type=\"button\" class=\"btn-outline\" data-action=\"guide-go\" data-tab=\"dashboard\">افتح لوحة التحكم</button></section>\n<section class=\"g-sec\"><h3>أهم 3 قواعد</h3><ol>\n<li><b>سجّل الشيء يوم يحدث</b>، لا في آخر الشهر: السلفة يوم تُطلب، والإجازة قبل أن تبدأ.</li>\n<li><b>لا تعتمد الشهر إلا بعد التحويل الفعلي</b>، والأرقام مطابقة لما حُوّل.</li>\n<li><b>إذا أخطأت</b> عدّل السجل أو احذفه، وللشهر المعتمد زر «إلغاء الاعتماد» يعيد كل شيء كما كان.</li>\n</ol></section>\n<section class=\"g-sec g-help\"><h3>تحتاج مساعدة؟</h3><p>فريق Prime معك مباشرة على واتساب.</p>\n<a class=\"btn-outline\" href=\"https://wa.me/96565068000\" target=\"_blank\" rel=\"noopener\">واتساب: 65068000</a></section>", en:"<section class=\"g-sec\"><h3>Every month: payroll</h3><ol>\n<li>Open <b>Payroll</b> and pick the month. Each salary is calculated automatically.</li>\n<li>Enter this month\u2019s items only: an <b>addition</b> with a reason, a <b>loan installment</b>, a <b>deduction</b> with a reason, <b>deferred</b> if you pay less than the salary, or <b>debt repaid</b> when you pay back an earlier debt.</li>\n<li>Check the reasons under \u201cNet\u201d: they explain why each amount differs from the monthly salary.</li>\n<li>Download the <b>NBK file</b> and upload it to the bank\u2019s payroll service.</li>\n<li>After the transfer, press <b>Approve the month</b>. Installments and debts are recorded and the month is locked so nothing counts twice.</li>\n<li>Print <b>payslips</b> for employees to sign if you like.</li>\n</ol><button type=\"button\" class=\"btn-outline\" data-action=\"guide-go\" data-tab=\"payroll\">Open payroll</button></section>\n<section class=\"g-sec\"><h3>When something happens (record it the same day)</h3><ul class=\"g-map\">\n<li><b>New employee</b><span>Employees \u2192 Add employee: salary, hire date, civil ID, bank account, job title.</span></li>\n<li><b>Advance or fine</b><span>Loans & deductions \u2192 Add. It is deducted when you enter the installment in the month\u2019s payroll.</span></li>\n<li><b>Leave</b><span>Leave \u2192 Add. Paid and unpaid days are worked out automatically. Print the leave form to sign.</span></li>\n<li><b>Salary or experience certificate</b><span>Click the employee \u2192 Salary / Experience certificate \u2192 Print.</span></li>\n<li><b>Attendance and overtime</b><span>Attendance \u2192 Upload fingerprint file. Shows who was late and who worked overtime. Pay changes only if you press \u201cAdd to payroll\u201d. Part-timers are paid by the hour on the same page.</span></li>\n<li><b>Pay rise</b><span>Click the employee \u2192 Edit \u2192 change the salary.</span></li>\n<li><b>Resignation or termination</b><span>Click the employee \u2192 End service \u2192 type and date \u2192 Print statement.</span></li>\n<li><b>End-of-service payment</b><span>End of service \u2192 Record payment.</span></li>\n<li><b>Residency or passport renewal</b><span>Click the employee \u2192 Edit \u2192 Documents \u2192 new date.</span></li>\n</ul></section>\n<section class=\"g-sec\"><h3>A quick look every few days</h3><p>The <b>Dashboard</b> has a \u201cFollow-ups\u201d list: unapproved payroll, who the company owes, who is on leave and when they return, who is reaching 6 months or 3 / 5 years (their rights change by law), and documents expiring within 60 days.</p>\n<button type=\"button\" class=\"btn-outline\" data-action=\"guide-go\" data-tab=\"dashboard\">Open dashboard</button></section>\n<section class=\"g-sec\"><h3>Three rules</h3><ol>\n<li><b>Record things the day they happen</b>, not at month end.</li>\n<li><b>Approve a month only after the actual transfer</b>, with figures matching what was paid.</li>\n<li><b>If you make a mistake</b>, edit or delete the record; an approved month has \u201cUndo approval\u201d.</li>\n</ol></section>\n<section class=\"g-sec g-help\"><h3>Need help?</h3><p>The Prime team is on WhatsApp.</p>\n<a class=\"btn-outline\" href=\"https://wa.me/96565068000\" target=\"_blank\" rel=\"noopener\">WhatsApp: 65068000</a></section>"},
   nav_logout: {ar:'خروج', en:'Logout'},
   nav_dashboard: {ar:'لوحة التحكم', en:'Dashboard'},
   nav_employees: {ar:'الموظفون', en:'Employees'},
@@ -1992,7 +2029,8 @@ async function loadDataFromSupabase(){
     state.arrears = r.error ? [] : (r.data||[]).map(function(x){ return {id:x.id, employeeId:x.employee_id, month:x.month, kind:x.kind, amount:Number(x.amount), notes:x.notes||''}; });
   }, function(){ hasArrears = false; state.arrears = []; });
   const runsLoad = loadPayrollRuns();
-  await holidaysLoad; await openingProbe; await docProbe; await jobProbe; await genderProbe; await permitProbe; await arrearsLoad; await runsLoad;
+  const attLoad = loadAttendanceBase();
+  await holidaysLoad; await openingProbe; await docProbe; await jobProbe; await genderProbe; await permitProbe; await arrearsLoad; await runsLoad; await attLoad;
   state.nextEmployeeNo = state.employees.reduce(function(m,e){ return Math.max(m, e.no); }, 0) + 1;
   setSyncStatus(true);
   return true;
@@ -2251,6 +2289,7 @@ function renderTabShell(tab){
   else if(tab==='eos') renderEosShell();
   else if(tab==='leave') renderLeaveShell();
   else if(tab==='payroll') renderPayrollShell();
+  else if(tab==='attendance') renderAttendanceShell();
   else if(tab==='admin') renderAdminShell();
 }
 
@@ -4421,6 +4460,835 @@ async function resetAllData(){
   switchTab('dashboard');
 }
 
+/* ============ Attendance (fingerprint) + hourly part-timers ============
+   Optional and separate: nothing here changes payroll unless the user presses "Add to payroll".
+   Punches per month live in attendance_months; settings + device-ID mapping in attendance_config. */
+Object.assign(TR, {
+  nav_att: {ar:'الحضور والبصمة', en:'Attendance'},
+  att_title: {ar:'الحضور والبصمة', en:'Attendance'},
+  att_upload: {ar:'رفع ملف البصمة', en:'Upload fingerprint file'},
+  att_settings: {ar:'إعدادات الدوام', en:'Work hours settings'},
+  att_needs_db: {ar:'قسم الحضور يحتاج تحديث قاعدة البيانات. تواصل مع فريق Prime لتفعيله.', en:'Attendance needs a database update. Contact the Prime team to enable it.'},
+  att_empty_title: {ar:'لا توجد بصمات لهذا الشهر', en:'No punches for this month'},
+  att_empty_desc: {ar:'صدّر تقرير الحضور من برنامج البصمة (Excel أو CSV) وارفعه هنا. البرنامج يقرأ رقم الموظف والتاريخ والوقت ويحسب التأخير والدوام الإضافي. لا يتغيّر أي راتب إلا إذا ضغطت «أضف للرواتب».', en:'Export the attendance report from your fingerprint software (Excel or CSV) and upload it here. The app reads the ID, date and time and works out lateness and overtime. No salary changes unless you press “Add to payroll”.'},
+  att_loading: {ar:'جارٍ التحميل…', en:'Loading…'},
+  att_reading: {ar:'جارٍ قراءة الملف…', en:'Reading the file…'},
+  att_imported: {ar:'تم استيراد {p} بصمة لـ {n} شخص', en:'Imported {p} punches for {n} people'},
+  att_parse_fail_title: {ar:'لم أتعرّف على شكل الملف', en:'File layout not recognised'},
+  att_parse_fail: {ar:'يحتاج الملف عموداً لرقم الموظف أو اسمه، وعموداً للتاريخ، والوقت (في نفس العمود أو عمود منفصل أو عمودي دخول وخروج). جرّب تصدير «سجل الحضور» أو «Attendance Log» بصيغة Excel، أو أرسل الملف لفريق Prime ونضبطه لك.', en:'The file needs an employee ID or name column, a date column and the time (same column, a separate column, or clock-in / clock-out columns). Try exporting the “Attendance log” as Excel, or send the file to the Prime team and we will adapt it.'},
+  att_file_info: {ar:'الملف: {f} · رُفع {d}', en:'File: {f} · uploaded {d}'},
+  att_range: {ar:'الفترة في الملف: {a} إلى {b}', en:'Period in file: {a} to {b}'},
+  att_delete_month: {ar:'حذف بصمات الشهر', en:'Delete month punches'},
+  att_delete_confirm: {ar:'حذف كل بصمات هذا الشهر؟ لا يؤثر على الرواتب.', en:'Delete all punches for this month? Payroll is not affected.'},
+  att_map_title: {ar:'أرقام بصمة غير مربوطة ({n})', en:'Unlinked fingerprint IDs ({n})'},
+  att_map_hint: {ar:'اختر لكل رقم صاحبه مرة واحدة فقط، ويتذكره البرنامج للأشهر القادمة.', en:'Choose who each ID belongs to once; the app remembers it for later months.'},
+  att_map_choose: {ar:'— اختر —', en:'— choose —'},
+  att_map_ignore: {ar:'تجاهل هذا الرقم', en:'Ignore this ID'},
+  att_map_new_pt: {ar:'+ موظف بارت تايم جديد', en:'+ New part-timer'},
+  att_map_emps: {ar:'الموظفون', en:'Employees'},
+  att_map_pts: {ar:'بارت تايم', en:'Part-time'},
+  att_map_days: {ar:'{n} يوم', en:'{n} days'},
+  att_linked: {ar:'رقم البصمة', en:'Fingerprint ID'},
+  att_unlink: {ar:'فك الربط', en:'Unlink'},
+  att_emps_title: {ar:'الموظفون: التأخير والدوام الإضافي', en:'Employees: lateness and overtime'},
+  att_col_present: {ar:'حضور', en:'Present'},
+  att_col_absent: {ar:'غياب', en:'Absent'},
+  att_col_late: {ar:'تأخير', en:'Late'},
+  att_col_early: {ar:'خروج مبكر', en:'Left early'},
+  att_col_missing: {ar:'بصمة ناقصة', en:'Missing punch'},
+  att_col_ot: {ar:'دوام إضافي', en:'Overtime'},
+  att_col_suggest: {ar:'المقترح', en:'Suggested'},
+  att_times: {ar:'{n} مرة', en:'{n}×'},
+  att_not_linked: {ar:'غير مربوط برقم بصمة', en:'Not linked to a fingerprint ID'},
+  att_no_punch: {ar:'لا بصمات', en:'No punches'},
+  att_details: {ar:'التفاصيل اليومية', en:'Daily details'},
+  att_send: {ar:'أضف للرواتب', en:'Add to payroll'},
+  att_resend: {ar:'تحديث في الرواتب', en:'Update payroll'},
+  att_unsend: {ar:'إزالة من الرواتب', en:'Remove from payroll'},
+  att_sent: {ar:'مُضاف للرواتب', en:'In payroll'},
+  att_send_all: {ar:'أضف الكل للرواتب', en:'Add all to payroll'},
+  att_sent_toast: {ar:'أُضيف لكشف رواتب {m}. راجعه في تبويب الرواتب.', en:'Added to the {m} payroll. Review it in the Payroll tab.'},
+  att_removed_toast: {ar:'أُزيل من كشف الرواتب', en:'Removed from payroll'},
+  att_run_locked: {ar:'كشف رواتب هذا الشهر معتمد. ألغِ الاعتماد أولاً إذا أردت التعديل.', en:'This month’s payroll is approved. Undo the approval first to change it.'},
+  att_nothing_send: {ar:'لا يوجد مبلغ مقترح للإضافة', en:'Nothing to add'},
+  att_note_ot: {ar:'دوام إضافي {h} س', en:'Overtime {h}h'},
+  att_note_late: {ar:'تأخير {m} د', en:'Late {m} min'},
+  att_note_abs: {ar:'غياب {n} يوم', en:'Absent {n} day(s)'},
+  att_tile_late: {ar:'متأخرون', en:'Late staff'},
+  att_tile_late_min: {ar:'إجمالي التأخير', en:'Total lateness'},
+  att_tile_ot: {ar:'إجمالي الإضافي', en:'Total overtime'},
+  att_tile_pt: {ar:'أجور البارت تايم', en:'Part-time pay'},
+  att_suggest_note: {ar:'الأرقام اقتراح فقط. الراتب لا يتغير إلا إذا ضغطت «أضف للرواتب»، وتقدر تعدّل المبلغ بعدها في تبويب الرواتب.', en:'Figures are suggestions only. Salaries change only if you press “Add to payroll”, and you can still edit the amount in the Payroll tab.'},
+  att_rate_note: {ar:'أجر الساعة = الراتب ÷ 26 يوم ÷ {h} ساعات. الإضافي ×{a} في أيام العمل، ×{b} يوم الراحة، ×{c} العطل الرسمية (قانون العمل م66-68).', en:'Hourly wage = salary ÷ 26 days ÷ {h} hours. Overtime ×{a} on work days, ×{b} on rest days, ×{c} on public holidays (Labour Law Art. 66–68).'},
+  att_pt_title: {ar:'البارت تايم (بالساعة)', en:'Part-time (hourly)'},
+  att_pt_add: {ar:'إضافة بارت تايم', en:'Add part-timer'},
+  att_pt_empty: {ar:'لا يوجد موظفو بارت تايم بعد. أضفهم هنا (غير مسجلين على الشركة) مع أجر الساعة ورقم البصمة.', en:'No part-timers yet. Add them here (not on the company register) with their hourly rate and fingerprint ID.'},
+  att_pt_col_days: {ar:'أيام', en:'Days'},
+  att_pt_col_hours: {ar:'ساعات', en:'Hours'},
+  att_pt_col_rate: {ar:'أجر الساعة', en:'Hourly rate'},
+  att_pt_col_pay: {ar:'المستحق', en:'Due'},
+  att_pt_total: {ar:'المجموع', en:'Total'},
+  att_pt_print: {ar:'طباعة كشف البارت تايم', en:'Print part-time sheet'},
+  att_pt_modal_add: {ar:'إضافة موظف بارت تايم', en:'Add part-timer'},
+  att_pt_modal_edit: {ar:'تعديل موظف بارت تايم', en:'Edit part-timer'},
+  att_pt_name: {ar:'الاسم *', en:'Name *'},
+  att_pt_rate: {ar:'أجر الساعة (د.ك) *', en:'Hourly rate (KWD) *'},
+  att_pt_bio: {ar:'رقم البصمة', en:'Fingerprint ID'},
+  att_pt_bio_hint: {ar:'نفس الرقم المسجل في جهاز البصمة', en:'Same ID as on the fingerprint device'},
+  att_pt_phone: {ar:'الهاتف', en:'Phone'},
+  att_pt_iban: {ar:'IBAN (اختياري)', en:'IBAN (optional)'},
+  att_pt_notes: {ar:'ملاحظات', en:'Notes'},
+  att_pt_active: {ar:'يعمل حالياً', en:'Currently working'},
+  att_pt_inactive: {ar:'متوقف', en:'Inactive'},
+  att_pt_saved: {ar:'تم الحفظ', en:'Saved'},
+  att_pt_delete_confirm: {ar:'حذف {n} من قائمة البارت تايم؟', en:'Delete {n} from the part-time list?'},
+  att_pt_sheet_title: {ar:'كشف أجور البارت تايم', en:'Part-time pay sheet'},
+  att_pt_sign: {ar:'التوقيع', en:'Signature'},
+  att_set_start: {ar:'بداية الدوام', en:'Shift start'},
+  att_set_end: {ar:'نهاية الدوام', en:'Shift end'},
+  att_set_grace: {ar:'سماح التأخير (دقيقة)', en:'Late grace (min)'},
+  att_set_break: {ar:'الاستراحة (دقيقة)', en:'Break (min)'},
+  att_set_break_hint: {ar:'تُخصم من ساعات العمل إذا كانت هناك بصمتان فقط (دخول وخروج)', en:'Subtracted from worked hours when there are only two punches (in and out)'},
+  att_set_otmin: {ar:'أقل دوام إضافي يُحسب (دقيقة)', en:'Minimum overtime counted (min)'},
+  att_set_hours: {ar:'ساعات العمل اليومية', en:'Daily working hours'},
+  att_set_rest: {ar:'أيام الراحة', en:'Rest days'},
+  att_set_rates: {ar:'معامل الإضافي: عمل / راحة / عطلة', en:'Overtime factor: work / rest / holiday'},
+  att_set_ded_late: {ar:'اقترح خصم التأخير والخروج المبكر', en:'Suggest deducting lateness and early leaving'},
+  att_set_ded_abs: {ar:'اقترح خصم أيام الغياب', en:'Suggest deducting absent days'},
+  att_set_saved: {ar:'تم حفظ إعدادات الدوام', en:'Work hours settings saved'},
+  att_day_date: {ar:'التاريخ', en:'Date'},
+  att_day_punches: {ar:'البصمات', en:'Punches'},
+  att_day_worked: {ar:'ساعات العمل', en:'Worked'},
+  att_day_status: {ar:'الحالة', en:'Status'},
+  att_st_rest: {ar:'راحة', en:'Rest day'},
+  att_st_hol: {ar:'عطلة رسمية', en:'Public holiday'},
+  att_st_leave: {ar:'إجازة', en:'On leave'},
+  att_st_absent: {ar:'غياب', en:'Absent'},
+  att_st_missing: {ar:'بصمة ناقصة', en:'Missing punch'},
+  att_st_ok: {ar:'منتظم', en:'On time'},
+  att_h: {ar:'س', en:'h'},
+  att_m: {ar:'د', en:'m'},
+  att_export: {ar:'تصدير Excel', en:'Export Excel'},
+  att_sheet_summary: {ar:'ملخص الموظفين', en:'Employees'},
+  att_sheet_pt: {ar:'البارت تايم', en:'Part-time'},
+  att_sheet_days: {ar:'التفاصيل اليومية', en:'Daily'}
+});
+
+let hasAttendance = false;
+const ATT_DEFAULTS = {start:'08:00', end:'17:00', grace:10, breakMin:60, otMin:30, hoursPerDay:8, rest:WEEKLY_REST_DAYS.slice(),
+  otRate:1.25, restRate:1.5, holRate:2, dedLate:true, dedAbsent:false, map:{}};
+const attCache = {}; // month -> {punches, file_name, imported_at} | null (none)
+let attMonthList = null; // [{month,file_name,imported_at}]
+let attUserId = null;
+function attCfg(){ return Object.assign({}, ATT_DEFAULTS, state.attConfig||{}, {map:Object.assign({}, (state.attConfig||{}).map||{})}); }
+function loadAttendanceBase(){
+  return Promise.all([
+    sb.from('attendance_config').select('config').maybeSingle(),
+    sb.from('part_timers').select('*').order('created_at')
+  ]).then(function(rs){
+    hasAttendance = !rs[0].error && !rs[1].error;
+    state.attConfig = (rs[0].data && rs[0].data.config) || {};
+    state.partTimers = rs[1].error ? [] : (rs[1].data||[]).map(mapPartTimer);
+  }, function(){ hasAttendance = false; state.attConfig = {}; state.partTimers = []; });
+}
+function mapPartTimer(r){ return {id:r.id, name:r.name, bioId:r.bio_id||'', rate:Number(r.hourly_rate)||0, phone:r.phone||'', iban:r.iban||'', notes:r.notes||'', active:r.active!==false}; }
+async function attGetUid(){
+  if(attUserId) return attUserId;
+  const r = await sb.auth.getUser();
+  attUserId = r && r.data && r.data.user ? r.data.user.id : null;
+  return attUserId;
+}
+
+/* ---- Parsing the fingerprint export ---- */
+function attNorm(s){
+  return normText(s).toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/[^a-z0-9؀-ۿ ]/g,' ').replace(/\s+/g,' ').trim();
+}
+const ATT_TIME_RE = /(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?\s*(am|pm|a\.m\.|p\.m\.|ص|م)?/gi;
+function attTimesFromString(s){
+  const out = []; let mm; ATT_TIME_RE.lastIndex = 0;
+  while((mm = ATT_TIME_RE.exec(s))){
+    let h = +mm[1]; const mi = +mm[2]; const ap = (mm[3]||'').toLowerCase().replace(/\./g,'');
+    if(ap==='pm' || ap==='م'){ if(h < 12) h += 12; } else if((ap==='am' || ap==='ص') && h===12) h = 0;
+    if(h < 24 && mi < 60) out.push(h*60+mi);
+  }
+  return out;
+}
+function attTimesFromCell(v){
+  if(v==null || v==='') return [];
+  if(v instanceof Date){ return isNaN(v) ? [] : [v.getHours()*60+v.getMinutes()]; }
+  if(typeof v==='number'){
+    const frac = v - Math.floor(v);
+    if(v >= 0 && v < 1) return [Math.round(v*1440) % 1440];
+    if(frac > 0) return [Math.round(frac*1440) % 1440];
+    return [];
+  }
+  return attTimesFromString(String(v));
+}
+function attPad(n){ return String(n).padStart(2,'0'); }
+function attYmd(y, m, d){
+  y = +y; m = +m; d = +d; if(y < 100) y += 2000;
+  if(!(y>2000 && y<2100 && m>=1 && m<=12 && d>=1 && d<=31)) return null;
+  return y+'-'+attPad(m)+'-'+attPad(d);
+}
+const ATT_MONTHS = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function attDateFromCell(v, order){
+  if(v==null || v==='') return null;
+  if(v instanceof Date) return isNaN(v) ? null : attYmd(v.getFullYear(), v.getMonth()+1, v.getDate());
+  if(typeof v==='number'){
+    if(v > 30000 && v < 80000 && typeof XLSX!=='undefined'){ const p = XLSX.SSF.parse_date_code(v); return p ? attYmd(p.y, p.m, p.d) : null; }
+    return null;
+  }
+  const s = String(v);
+  let mm = s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+  if(mm) return attYmd(mm[1], mm[2], mm[3]);
+  mm = s.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);
+  if(mm) return order==='mdy' ? attYmd(mm[3], mm[1], mm[2]) : attYmd(mm[3], mm[2], mm[1]);
+  mm = s.match(/(\d{1,2})[-\s]([A-Za-z]{3})[a-z]*[-\s,]+(\d{2,4})/);
+  if(mm && ATT_MONTHS[mm[2].toLowerCase()]) return attYmd(mm[3], ATT_MONTHS[mm[2].toLowerCase()], mm[1]);
+  return null;
+}
+/* Day/month order for dates like 03/11/2026: d/m unless some value only makes sense as m/d */
+function attDetectOrder(values){
+  let dmy = false, mdy = false;
+  values.forEach(function(v){
+    if(typeof v!=='string') return;
+    const mm = v.match(/(?:^|\D)(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);
+    if(!mm) return;
+    if(+mm[1] > 12) dmy = true; else if(+mm[2] > 12) mdy = true;
+  });
+  return (mdy && !dmy) ? 'mdy' : 'dmy';
+}
+const ATT_ROLES = [
+  ['datetime', /date\s*\/?\s*time|datetime|time\s*stamp|punch\s*time|check\s*time|clock\s*time|log\s*time|verify\s*time|record\s*time|التاريخ\s*و\s*الوقت|وقت البصم/],
+  ['in', /clock\s*-?\s*in|check\s*-?\s*in|time\s*-?\s*in|^in$|first\s*in|^دخول|الدخول|وقت الحضور|^حضور$/],
+  ['out', /clock\s*-?\s*out|check\s*-?\s*out|time\s*-?\s*out|^out$|last\s*out|^خروج|الخروج|انصراف/],
+  ['name', /name|الاسم|^اسم/],
+  ['id', /ac\s*-?\s*no|^no\.?$|^id$|user\s*-?\s*id|emp(loyee)?\s*(no|id|code|number)|badge|enroll|person\s*(no|id)|staff\s*(no|id)|^pin$|^رقم|الرقم|كود|الكود/],
+  ['date', /^date$|^التاريخ$|^تاريخ$|^day$|^اليوم$|^date\b|\bdate$/],
+  ['time', /^(time|times|الوقت|وقت|التوقيت)$/]
+];
+function attHeaderRoles(row){
+  const roles = {};
+  (row||[]).forEach(function(c, i){
+    if(c==null || typeof c==='number' || c instanceof Date) return;
+    const s = String(c).trim().toLowerCase();
+    if(!s || s.length > 40) return;
+    for(let k=0;k<ATT_ROLES.length;k++){
+      const role = ATT_ROLES[k][0];
+      if(roles[role]==null && ATT_ROLES[k][1].test(s)){ roles[role] = i; break; }
+    }
+  });
+  return roles;
+}
+function attAddPunch(acc, key, name, date, mins){
+  if(!key || !date || !mins.length) return 0;
+  const p = acc[key] || (acc[key] = {n:'', d:{}});
+  if(name && !p.n) p.n = String(name).trim().slice(0,80);
+  const arr = p.d[date] || (p.d[date] = []);
+  mins.forEach(function(x){ arr.push(x); });
+  return mins.length;
+}
+function attFinish(acc){
+  let total = 0;
+  Object.keys(acc).forEach(function(k){
+    Object.keys(acc[k].d).forEach(function(day){
+      const s = acc[k].d[day].slice().sort(function(a,b){ return a-b; });
+      const out = [];
+      s.forEach(function(x){ if(!out.length || x - out[out.length-1] > 2) out.push(x); }); // drop double-taps within 2 min
+      acc[k].d[day] = out; total += out.length;
+    });
+  });
+  return total;
+}
+function attParseRows(rows){
+  let best = null;
+  for(let r=0; r<Math.min(rows.length, 25); r++){
+    const roles = attHeaderRoles(rows[r]);
+    const hasWho = roles.id!=null || roles.name!=null;
+    const hasWhen = roles.datetime!=null || roles.date!=null;
+    if(hasWho && hasWhen){ best = {row:r, roles:roles}; break; }
+  }
+  if(!best) return null;
+  const R = best.roles, body = rows.slice(best.row+1);
+  const order = attDetectOrder(body.map(function(row){ return row[R.datetime!=null ? R.datetime : R.date]; }));
+  const acc = {}; let n = 0;
+  body.forEach(function(row){
+    if(!row || !row.length) return;
+    const idv = R.id!=null ? row[R.id] : null, namev = R.name!=null ? row[R.name] : null;
+    const id = idv!=null ? String(idv).trim().replace(/\.0+$/,'') : '';
+    const key = id || (namev ? 'n:'+attNorm(namev) : '');
+    if(!key || key==='n:') return;
+    let date, mins = [];
+    if(R.datetime!=null){
+      const v = row[R.datetime];
+      date = attDateFromCell(v, order);
+      mins = attTimesFromCell(v);
+      if(R.date!=null && !date) date = attDateFromCell(row[R.date], order);
+      if(!mins.length && R.time!=null) mins = attTimesFromCell(row[R.time]);
+    } else {
+      date = attDateFromCell(row[R.date], order);
+      if(R.time!=null) mins = attTimesFromCell(row[R.time]);
+      if(R.in!=null) mins = mins.concat(attTimesFromCell(row[R.in]));
+      if(R.out!=null) mins = mins.concat(attTimesFromCell(row[R.out]));
+      if(R.time==null && R.in==null && R.out==null){
+        row.forEach(function(c, i){ if(i!==R.id && i!==R.name && i!==R.date && typeof c==='string') mins = mins.concat(attTimesFromString(c)); });
+      }
+    }
+    n += attAddPunch(acc, key, namev, date, mins);
+  });
+  return n ? acc : null;
+}
+/* ZKTeco attlog.dat / plain text: "ID  2026-11-03 07:58:12 ..." per line */
+function attParseText(txt){
+  const acc = {}; let n = 0;
+  String(txt).split(/\r?\n/).forEach(function(line){
+    const mm = line.match(/^\s*([A-Za-z0-9_-]{1,20})[\s,;]+(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2})[ T]+(\d{1,2}:\d{2}(?::\d{2})?)/);
+    if(!mm) return;
+    n += attAddPunch(acc, mm[1], '', attDateFromCell(mm[2]), attTimesFromString(mm[3]));
+  });
+  return n ? acc : null;
+}
+async function attReadFile(file){
+  if(/\.(dat|txt)$/i.test(file.name)){
+    const txt = await file.text();
+    const acc = attParseText(txt);
+    if(acc) return acc;
+  }
+  await loadXlsx();
+  // CSV/text exports are usually UTF-8 without a BOM: read them as text so Arabic headers survive
+  const wb = /\.(csv|txt)$/i.test(file.name)
+    ? XLSX.read((await file.text()).replace(/^\uFEFF/, ''), {type:'string', cellDates:true, raw:false})
+    : XLSX.read(await file.arrayBuffer(), {type:'array', cellDates:true});
+  for(let i=0;i<wb.SheetNames.length;i++){
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[i]], {header:1, raw:true, defval:null, blankrows:false});
+    const acc = attParseRows(rows);
+    if(acc) return acc;
+  }
+  return null;
+}
+function attSplitByMonth(acc){
+  const out = {};
+  Object.keys(acc).forEach(function(k){
+    Object.keys(acc[k].d).forEach(function(day){
+      const m = day.slice(0,7);
+      const mo = out[m] || (out[m] = {});
+      const p = mo[k] || (mo[k] = {n:acc[k].n, d:{}});
+      p.d[day] = acc[k].d[day];
+    });
+  });
+  return out;
+}
+async function attLoadMonth(m){
+  if(attCache[m] !== undefined) return attCache[m];
+  const r = await sb.from('attendance_months').select('month,punches,file_name,imported_at').eq('month', m).maybeSingle();
+  if(r.error) throw r.error;
+  attCache[m] = r.data || null;
+  return attCache[m];
+}
+async function attLoadMonthList(){
+  const r = await sb.from('attendance_months').select('month,file_name,imported_at').order('month', {ascending:false});
+  attMonthList = r.error ? [] : (r.data||[]);
+}
+async function attImportFile(file){
+  if(!file) return;
+  if(file.size > 15*1024*1024){ toast(t('att_parse_fail_title'),'error'); return; }
+  toast(t('att_reading'));
+  let acc;
+  try{ acc = await attReadFile(file); }catch(e){ acc = null; }
+  if(!acc){
+    openModal('<div class="modal-header"><h3>'+t('att_parse_fail_title')+'</h3><button type="button" class="modal-close" data-action="close-modal">×</button></div>'+
+      '<div class="modal-body"><p class="dm-hint" style="margin-top:0;line-height:1.7">'+t('att_parse_fail')+'</p></div>'+
+      '<div class="modal-footer"><a class="btn-outline" style="width:auto" href="https://wa.me/96565068000" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="btn-primary" data-action="close-modal">'+t('a2hs_got_it')+'</button></div>');
+    return;
+  }
+  attFinish(acc);
+  const byMonth = attSplitByMonth(acc);
+  const uid = await attGetUid();
+  let total = 0, people = Object.keys(acc).length, biggest = null, biggestN = -1;
+  for(const m of Object.keys(byMonth).sort()){
+    const existing = await attLoadMonth(m);
+    const merged = existing && existing.punches ? JSON.parse(JSON.stringify(existing.punches)) : {};
+    let n = 0;
+    Object.keys(byMonth[m]).forEach(function(k){
+      const src = byMonth[m][k], dst = merged[k] || (merged[k] = {n:src.n, d:{}});
+      if(src.n) dst.n = src.n;
+      Object.keys(src.d).forEach(function(day){ dst.d[day] = src.d[day]; n += src.d[day].length; });
+    });
+    const row = {user_id:uid, month:m, punches:merged, file_name:String(file.name).slice(0,200), imported_at:new Date().toISOString()};
+    const r = await sb.from('attendance_months').upsert(row, {onConflict:'user_id,month'});
+    if(r.error){ toast(friendlyErr(r.error),'error'); return; }
+    attCache[m] = {month:m, punches:merged, file_name:row.file_name, imported_at:row.imported_at};
+    total += n;
+    if(n > biggestN){ biggestN = n; biggest = m; }
+  }
+  attMonthList = null;
+  if(biggest) uiState.attMonth = biggest;
+  toast(t('att_imported').replace('{p}', total).replace('{n}', people));
+  renderAttendanceShell();
+}
+async function attDeleteMonth(){
+  const m = uiState.attMonth;
+  if(!(await confirmAction({message:t('att_delete_confirm'), danger:true, confirmLabel:t('btn_delete')}))) return;
+  const r = await sb.from('attendance_months').delete().eq('month', m);
+  if(r.error){ toast(friendlyErr(r.error),'error'); return; }
+  attCache[m] = null; attMonthList = null;
+  renderAttendanceShell();
+}
+
+/* ---- Who is each device ID ---- */
+function attResolve(key, name, cfg){
+  const v = cfg.map[key];
+  if(v==='x') return {kind:'ignore'};
+  if(v && v.slice(0,2)==='e:'){ const e = state.employees.find(function(x){ return x.id===v.slice(2); }); if(e) return {kind:'emp', emp:e}; }
+  if(v && v.slice(0,2)==='p:'){ const p = (state.partTimers||[]).find(function(x){ return x.id===v.slice(2); }); if(p) return {kind:'pt', pt:p}; }
+  const pt = (state.partTimers||[]).find(function(x){ return x.bioId && x.bioId===key; });
+  if(pt) return {kind:'pt', pt:pt};
+  const nn = name ? attNorm(name) : (key.slice(0,2)==='n:' ? key.slice(2) : '');
+  if(nn){
+    const hits = state.employees.filter(function(e){ return attNorm(e.name)===nn || (e.nameEn && attNorm(e.nameEn)===nn); });
+    if(hits.length===1) return {kind:'emp', emp:hits[0], auto:true};
+    const pts = (state.partTimers||[]).filter(function(p){ return attNorm(p.name)===nn; });
+    if(pts.length===1) return {kind:'pt', pt:pts[0], auto:true};
+    const first = nn.split(' ')[0];
+    if(first.length >= 3){
+      const fh = state.employees.filter(function(e){ return attNorm(e.name).split(' ')[0]===first || (e.nameEn && attNorm(e.nameEn).split(' ')[0]===first); });
+      if(fh.length===1) return {kind:'emp', emp:fh[0], auto:true};
+    }
+  }
+  return {kind:'none'};
+}
+async function attSaveConfig(cfg){
+  const uid = await attGetUid();
+  const r = await sb.from('attendance_config').upsert({user_id:uid, config:cfg, updated_at:new Date().toISOString()}, {onConflict:'user_id'});
+  if(r.error){ toast(friendlyErr(r.error),'error'); return false; }
+  state.attConfig = cfg;
+  return true;
+}
+async function attSetMap(key, val){
+  const cfg = attCfg();
+  if(val) cfg.map[key] = val; else delete cfg.map[key];
+  if(await attSaveConfig(cfg)) renderAttendanceShell();
+}
+
+/* ---- Calculations ---- */
+function attHm(s){ const mm = String(s||'').match(/^(\d{1,2}):(\d{2})/); return mm ? (+mm[1])*60 + (+mm[2]) : 0; }
+function attFmtClock(x){ return attPad(Math.floor(x/60))+':'+attPad(x%60); }
+function attFmtDur(min){
+  min = Math.round(min);
+  if(!min) return '—';
+  const h = Math.floor(min/60), m = min%60;
+  return '<span class="num">'+(h ? h+' '+t('att_h')+(m?' '+m+' '+t('att_m'):'') : m+' '+t('att_m'))+'</span>';
+}
+function attHours(min){ return Math.round(min/60*100)/100; }
+function attOnLeave(empId, day){
+  return state.leaveRecords.some(function(r){ return r.employeeId===empId && r.dateFrom <= day && r.dateTo >= day; });
+}
+function attDay(day, pts, cfg, kind){
+  const dow = new Date(day+'T00:00:00Z').getUTCDay();
+  const rest = cfg.rest.indexOf(dow) !== -1, hol = holidaySet.has(day);
+  const workday = !rest && !hol;
+  const start = attHm(cfg.start), end = attHm(cfg.end);
+  const o = {day:day, pts:pts, rest:rest, hol:hol, worked:0, late:0, early:0, ot:0, otKind:'work', missing:false};
+  if(!pts.length) return o;
+  const first = pts[0], last = pts[pts.length-1];
+  o.missing = pts.length===1 || (pts.length > 2 && pts.length % 2 === 1);
+  if(pts.length >= 4 && pts.length % 2 === 0){
+    for(let i=0;i<pts.length;i+=2) o.worked += pts[i+1]-pts[i];
+  } else if(pts.length >= 2){
+    o.worked = last - first;
+    if(kind==='emp' && cfg.breakMin && o.worked >= 6*60) o.worked -= cfg.breakMin;
+  }
+  if(kind!=='emp') return o;
+  if(workday){
+    const late = first - start; if(late > cfg.grace) o.late = late;
+    if(pts.length >= 2){
+      const early = end - last; if(early > cfg.grace) o.early = early;
+      const ot = last - end; if(ot >= cfg.otMin) o.ot = ot;
+    }
+  } else if(o.worked >= cfg.otMin){ o.ot = o.worked; o.otKind = hol ? 'hol' : 'rest'; }
+  return o;
+}
+function attCompute(m){
+  const cfg = attCfg();
+  const data = attCache[m] && attCache[m].punches ? attCache[m].punches : {};
+  const b = monthBounds(m);
+  let from = null, to = null;
+  Object.keys(data).forEach(function(k){ Object.keys(data[k].d||{}).forEach(function(d){ if(!from || d < from) from = d; if(!to || d > to) to = d; }); });
+  const res = {cfg:cfg, from:from, to:to, emps:{}, pts:{}, unmapped:[], autoNew:{}};
+  Object.keys(data).forEach(function(k){
+    const p = data[k], who = attResolve(k, p.n, cfg);
+    const days = Object.keys(p.d||{}).filter(function(d){ return d >= b.from && d <= b.to; }).sort();
+    if(who.kind==='ignore') return;
+    if(who.kind==='none'){ res.unmapped.push({key:k, name:p.n, days:days.length}); return; }
+    const bucket = who.kind==='emp' ? res.emps : res.pts;
+    const id = who.kind==='emp' ? who.emp.id : who.pt.id;
+    if(who.auto && k.slice(0,2)!=='n:' && !cfg.map[k]) res.autoNew[k] = (who.kind==='emp' ? 'e:' : 'p:')+id;
+    const cur = bucket[id] || (bucket[id] = {who:who, keys:[], days:{}});
+    cur.keys.push(k);
+    days.forEach(function(d){ cur.days[d] = (cur.days[d]||[]).concat(p.d[d]).sort(function(a,c){ return a-c; }); });
+  });
+  const today = todayStr();
+  const lastDay = to ? (to < today ? to : today) : null;
+  res.empRows = state.employees.filter(function(e){
+    if(!e.hireDate || e.hireDate > b.to) return false;
+    return !(e.status==='terminated' && e.serviceEndDate && e.serviceEndDate < b.from);
+  }).sort(function(a,c){ return a.no-c.no; }).map(function(e){
+    const rec = res.emps[e.id];
+    const row = {emp:e, linked:!!rec, keys:rec?rec.keys:[], auto:rec?!!rec.who.auto:false, list:[], present:0, absent:0, lateN:0, late:0, early:0, missing:0, ot:0, otRest:0, otHol:0};
+    if(from && lastDay){
+      for(let d = new Date(from+'T00:00:00Z'); d.toISOString().slice(0,10) <= lastDay; d.setUTCDate(d.getUTCDate()+1)){
+        const day = d.toISOString().slice(0,10);
+        if(day < e.hireDate || (e.serviceEndDate && e.status==='terminated' && day > e.serviceEndDate)) continue;
+        const pts = rec && rec.days[day] ? rec.days[day] : [];
+        const o = attDay(day, pts, cfg, 'emp');
+        o.leave = !pts.length && attOnLeave(e.id, day);
+        o.absent = rec && !pts.length && !o.rest && !o.hol && !o.leave;
+        if(pts.length) row.present++;
+        if(o.absent) row.absent++;
+        if(o.late){ row.lateN++; row.late += o.late; }
+        row.early += o.early;
+        if(o.missing) row.missing++;
+        if(o.otKind==='hol') row.otHol += o.ot; else if(o.otKind==='rest') row.otRest += o.ot; else row.ot += o.ot;
+        row.list.push(o);
+      }
+    }
+    const salary = calcCurrentSalary(e), daily = salary/26, hourly = daily/(cfg.hoursPerDay||8);
+    row.hourly = hourly;
+    row.otPay = round3(hourly*(row.ot*cfg.otRate + row.otRest*cfg.restRate + row.otHol*cfg.holRate)/60);
+    row.lateDed = cfg.dedLate ? round3(hourly*(row.late+row.early)/60) : 0;
+    row.absDed = cfg.dedAbsent ? round3(daily*row.absent) : 0;
+    row.ded = round3(row.lateDed + row.absDed);
+    return row;
+  });
+  res.ptRows = (state.partTimers||[]).map(function(p){
+    const rec = res.pts[p.id];
+    const row = {pt:p, linked:!!rec, list:[], days:0, worked:0, missing:0};
+    if(rec) Object.keys(rec.days).sort().forEach(function(day){
+      const o = attDay(day, rec.days[day], cfg, 'pt');
+      row.list.push(o); row.days++; row.worked += o.worked; if(o.missing) row.missing++;
+    });
+    row.hours = attHours(row.worked);
+    row.pay = round3(row.hours * p.rate);
+    return row;
+  }).filter(function(r){ return r.pt.active || r.linked; });
+  return res;
+}
+function attNotes(row){
+  const otMin = row.ot + row.otRest + row.otHol;
+  const fmtH = String(attHours(otMin));
+  const parts = [];
+  if(row.lateDed) parts.push(t('att_note_late').replace('{m}', Math.round(row.late+row.early)));
+  if(row.absDed) parts.push(t('att_note_abs').replace('{n}', row.absent));
+  return {ot: row.otPay ? t('att_note_ot').replace('{h}', fmtH) : '', ded: parts.join('، ')};
+}
+function attSwapNote(note, oldPart, newPart){
+  let parts = String(note||'').split(' + ').map(function(s){ return s.trim(); }).filter(Boolean);
+  if(oldPart) parts = parts.filter(function(s){ return s!==oldPart; });
+  if(newPart) parts.push(newPart);
+  return parts.join(' + ').slice(0,60);
+}
+function attApplyToDraft(d, id, s){
+  const cur = d[id] = d[id] || {};
+  const prev = cur.att || {ot:0, ded:0, otNote:'', dedNote:''};
+  cur.bonus = Math.max(0, round3(safeNum(cur.bonus) - safeNum(prev.ot) + s.ot));
+  cur.other = Math.max(0, round3(safeNum(cur.other) - safeNum(prev.ded) + s.ded));
+  cur.bonusNote = attSwapNote(cur.bonusNote, prev.otNote, s.ot ? s.otNote : '');
+  cur.otherNote = attSwapNote(cur.otherNote, prev.dedNote, s.ded ? s.dedNote : '');
+  if(s.ot || s.ded) cur.att = s; else delete cur.att;
+}
+function attSend(ids, remove){
+  const m = uiState.attMonth;
+  if(getPayrollRun(m)){ toast(t('att_run_locked'),'error'); return; }
+  const res = attCompute(m);
+  const d = loadPayrollDraft(m);
+  let n = 0;
+  res.empRows.forEach(function(row){
+    if(ids.indexOf(row.emp.id)===-1) return;
+    if(remove){ if(d[row.emp.id] && d[row.emp.id].att){ attApplyToDraft(d, row.emp.id, {ot:0, ded:0}); n++; } return; }
+    if(!row.otPay && !row.ded) return;
+    const nt = attNotes(row);
+    attApplyToDraft(d, row.emp.id, {ot:row.otPay, ded:row.ded, otNote:nt.ot, dedNote:nt.ded});
+    n++;
+  });
+  if(!n){ toast(t('att_nothing_send'),'error'); return; }
+  savePayrollDraft(m, d);
+  toast(remove ? t('att_removed_toast') : t('att_sent_toast').replace('{m}', payrollMonthLabel(m)));
+  renderAttendanceShell();
+}
+
+/* ---- Rendering ---- */
+function renderAttendanceShell(){
+  const root = document.getElementById('tab-attendance');
+  if(!root) return;
+  if(!hasAttendance){ root.innerHTML = tabToolbar(t('att_title'))+'<div class="notice-bar" role="status"><div><span>'+t('att_needs_db')+'</span></div></div>'; return; }
+  if(attMonthList===null){
+    root.innerHTML = tabToolbar(t('att_title'))+'<p class="drw-note">'+t('att_loading')+'</p>';
+    attLoadMonthList().then(function(){
+      if(!uiState.attMonth) uiState.attMonth = attMonthList.length ? attMonthList[0].month : monthStr(new Date());
+      renderAttendanceShell();
+    }, function(){ attMonthList = []; renderAttendanceShell(); });
+    return;
+  }
+  if(!uiState.attMonth) uiState.attMonth = monthStr(new Date());
+  const m = uiState.attMonth;
+  if(attCache[m]===undefined){
+    root.innerHTML = tabToolbar(t('att_title'))+'<p class="drw-note">'+t('att_loading')+'</p>';
+    attLoadMonth(m).then(renderAttendanceShell, function(err){ toast(friendlyErr(err),'error'); attCache[m] = null; renderAttendanceShell(); });
+    return;
+  }
+  const meta = attCache[m];
+  const res = attCompute(m), cfg = res.cfg;
+  // Remember IDs matched by name, so later files without names (e.g. attlog.dat) still link
+  if(Object.keys(res.autoNew).length){ const c2 = attCfg(); Object.assign(c2.map, res.autoNew); attSaveConfig(c2); }
+  const run = getPayrollRun(m);
+  const draft = loadPayrollDraft(m);
+  let h = tabToolbar(t('att_title'), null,
+    '<label class="sr-only" for="attMonth">'+t('pay_month')+'</label><input type="month" id="attMonth" class="filter-select" value="'+m+'">'+
+    '<button type="button" class="btn-outline att-set-btn" data-action="att-settings">'+t('att_settings')+'</button>',
+    '<label class="btn-primary att-upload">'+t('att_upload')+'<input type="file" id="attFile" accept=".xlsx,.xls,.csv,.txt,.dat" hidden></label>');
+  if(!meta){
+    h += '<div class="att-empty">'+emptyState(SVG.leave, t('att_empty_title'), t('att_empty_desc'))+'</div>';
+    h += attPartTimersHtml(res, m);
+    root.innerHTML = h;
+    return;
+  }
+  const late = res.empRows.filter(function(r){ return r.lateN; });
+  const lateMin = res.empRows.reduce(function(a,r){ return a + r.late; }, 0);
+  const otMin = res.empRows.reduce(function(a,r){ return a + r.ot + r.otRest + r.otHol; }, 0);
+  const ptPay = res.ptRows.reduce(function(a,r){ return a + r.pay; }, 0);
+  h += '<p class="att-meta">'+t('att_file_info').replace('{f}', escapeHtml(meta.file_name||'—')).replace('{d}', fmtDate(todayStrOf(new Date(meta.imported_at))))+
+    (res.from ? ' · '+t('att_range').replace('{a}', fmtDate(res.from)).replace('{b}', fmtDate(res.to)) : '')+
+    ' · <button type="button" class="link-btn" data-action="att-delete-month">'+t('att_delete_month')+'</button></p>';
+  h += statTiles([
+    {label:t('att_tile_late'), value:numSpan(late.length), tone: late.length ? 'warn' : null},
+    {label:t('att_tile_late_min'), value:attFmtDur(lateMin), tone: lateMin ? 'warn' : null},
+    {label:t('att_tile_ot'), value:attFmtDur(otMin), tone: otMin ? 'ok' : null},
+    {label:t('att_tile_pt'), value:fmtKWD(ptPay)}
+  ]);
+  if(res.unmapped.length) h += attMapHtml(res);
+  // Employees
+  h += '<h3 class="sub-h att-h">'+t('att_emps_title')+'</h3>';
+  if(run) h += '<div class="notice-bar" role="status"><div><span>'+t('att_run_locked')+'</span></div></div>';
+  h += '<div class="table-card stackable att-table"><div class="table-scroll"><table><thead><tr>'+
+    '<th>'+t('col_employee')+'</th><th>'+t('att_col_present')+'</th><th>'+t('att_col_absent')+'</th><th>'+t('att_col_late')+'</th><th>'+t('att_col_early')+'</th><th>'+t('att_col_ot')+'</th><th>'+t('att_col_suggest')+'</th><th>'+t('col_actions')+'</th></tr></thead><tbody>'+
+    res.empRows.map(function(r){
+      const id = r.emp.id;
+      if(!r.linked) return '<tr class="att-unlinked"><td>'+empLink(id)+'<div class="cell-note">'+t('att_not_linked')+'</div></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td></td></tr>';
+      const sent = draft[id] && draft[id].att;
+      const otAll = r.ot + r.otRest + r.otHol;
+      const sug = (r.otPay ? '<div class="up">+ '+fmtKWD(r.otPay)+'</div>' : '')+(r.ded ? '<div class="down">− '+fmtKWD(r.ded)+'</div>' : '');
+      return '<tr'+(r.lateN || r.absent ? ' class="att-flag"' : '')+'><td>'+empLink(id)+'<div class="cell-note">'+t('att_linked')+': '+escapeHtml(r.keys.filter(function(k){ return k.slice(0,2)!=='n:'; }).join(', ')||'—')+'</div></td>'+
+        '<td>'+numSpan(r.present)+(r.missing ? '<div class="cell-note warn-note">'+t('att_col_missing')+': '+r.missing+'</div>' : '')+'</td>'+
+        '<td>'+(r.absent ? '<b class="tone-bad">'+numSpan(r.absent)+'</b>' : '—')+'</td>'+
+        '<td>'+(r.lateN ? '<b class="tone-warn">'+attFmtDur(r.late)+'</b><div class="cell-note">'+t('att_times').replace('{n}', r.lateN)+'</div>' : '—')+'</td>'+
+        '<td>'+attFmtDur(r.early)+'</td>'+
+        '<td>'+(otAll ? '<b class="tone-ok">'+attFmtDur(otAll)+'</b>' : '—')+'</td>'+
+        '<td class="att-sug">'+(sug || '—')+(sent ? '<div class="cell-note ok-note">✓ '+t('att_sent')+'</div>' : '')+'</td>'+
+        '<td><div class="cell-actions att-actions">'+
+          '<button type="button" class="btn-outline att-mini" data-action="att-detail" data-id="'+id+'">'+t('att_details')+'</button>'+
+          (run || (!r.otPay && !r.ded && !sent) ? '' : '<button type="button" class="btn-outline att-mini" data-action="att-send" data-id="'+id+'">'+(sent ? t('att_resend') : t('att_send'))+'</button>')+
+          (!run && sent ? '<button type="button" class="btn-outline att-mini danger-outline" data-action="att-unsend" data-id="'+id+'">'+t('att_unsend')+'</button>' : '')+
+        '</div></td></tr>';
+    }).join('')+'</tbody></table></div></div>';
+  const anySug = res.empRows.some(function(r){ return r.otPay || r.ded; });
+  h += '<div class="pay-actions">'+
+    (!run && anySug ? '<button type="button" class="btn-outline" data-action="att-send-all">'+t('att_send_all')+'</button>' : '')+
+    '<button type="button" class="btn-outline" data-action="att-export">'+t('att_export')+'</button></div>';
+  h += '<p class="drw-note">'+t('att_suggest_note')+'<br>'+t('att_rate_note').replace('{h}', cfg.hoursPerDay).replace('{a}', cfg.otRate).replace('{b}', cfg.restRate).replace('{c}', cfg.holRate)+'</p>';
+  h += attPartTimersHtml(res, m);
+  root.innerHTML = h;
+}
+function attMapHtml(res){
+  const empOpts = state.employees.filter(function(e){ return e.status!=='terminated'; }).map(function(e){ return '<option value="e:'+e.id+'">'+escapeHtml(e.name)+'</option>'; }).join('');
+  const ptOpts = (state.partTimers||[]).map(function(p){ return '<option value="p:'+p.id+'">'+escapeHtml(p.name)+'</option>'; }).join('');
+  return '<section class="mini-table att-map" aria-labelledby="attMapT"><h3 id="attMapT">'+t('att_map_title').replace('{n}', res.unmapped.length)+'</h3><p class="drw-note" style="margin:0 0 6px">'+t('att_map_hint')+'</p><ul>'+
+    res.unmapped.map(function(u){
+      const label = (u.key.slice(0,2)==='n:' ? '' : '#'+escapeHtml(u.key)+' ')+escapeHtml(u.name||'');
+      return '<li><b>'+label+'</b><span>'+t('att_map_days').replace('{n}', u.days)+'</span>'+
+        '<select class="filter-select att-map-sel" data-key="'+escapeHtml(u.key)+'" data-name="'+escapeHtml(u.name||'')+'" aria-label="'+t('att_map_choose')+' '+label+'">'+
+        '<option value="">'+t('att_map_choose')+'</option><optgroup label="'+t('att_map_emps')+'">'+empOpts+'</optgroup>'+
+        (ptOpts ? '<optgroup label="'+t('att_map_pts')+'">'+ptOpts+'</optgroup>' : '')+
+        '<option value="new-pt">'+t('att_map_new_pt')+'</option><option value="x">'+t('att_map_ignore')+'</option></select></li>';
+    }).join('')+'</ul></section>';
+}
+function attPartTimersHtml(res, m){
+  let h = '<div class="att-pt-head"><h3 class="sub-h">'+t('att_pt_title')+'</h3><button type="button" class="btn-outline" data-action="att-pt-add">'+t('att_pt_add')+'</button></div>';
+  const rows = res.ptRows;
+  if(!(state.partTimers||[]).length){ return h + '<p class="drw-note">'+t('att_pt_empty')+'</p>'; }
+  const tot = rows.reduce(function(a,r){ return {hours:a.hours+r.hours, pay:a.pay+r.pay}; }, {hours:0, pay:0});
+  h += '<div class="table-card stackable att-table"><div class="table-scroll"><table><thead><tr>'+
+    '<th>'+t('col_name')+'</th><th>'+t('att_pt_col_days')+'</th><th>'+t('att_pt_col_hours')+'</th><th>'+t('att_pt_col_rate')+'</th><th>'+t('att_pt_col_pay')+'</th><th>'+t('col_actions')+'</th></tr></thead><tbody>'+
+    rows.map(function(r){
+      const p = r.pt;
+      return '<tr><td><b>'+escapeHtml(p.name)+'</b>'+(p.active?'':' <span class="sub-badge pending">'+t('att_pt_inactive')+'</span>')+
+        '<div class="cell-note">'+(p.bioId ? t('att_linked')+': '+escapeHtml(p.bioId) : t('att_not_linked'))+(p.phone ? ' · <span class="num">'+escapeHtml(p.phone)+'</span>' : '')+'</div>'+
+        (r.missing ? '<div class="cell-note warn-note">'+t('att_col_missing')+': '+r.missing+'</div>' : '')+'</td>'+
+        '<td>'+(r.days ? numSpan(r.days) : '—')+'</td><td>'+(r.hours ? '<span class="num">'+r.hours+'</span>' : '—')+'</td><td>'+fmtKWD(p.rate)+'</td><td><b>'+(r.pay ? fmtKWD(r.pay) : '—')+'</b></td>'+
+        '<td><div class="cell-actions">'+(r.days ? '<button type="button" class="btn-outline att-mini" data-action="att-pt-detail" data-id="'+p.id+'">'+t('att_details')+'</button>' : '')+
+          iconBtn('att-pt-edit','data-id',p.id,ICON.edit,t('btn_edit'))+iconBtn('att-pt-delete','data-id',p.id,ICON.trash,t('btn_delete'),'danger')+'</div></td></tr>';
+    }).join('')+
+    '<tr class="att-total"><td><b>'+t('att_pt_total')+'</b></td><td></td><td><b class="num">'+Math.round(tot.hours*100)/100+'</b></td><td></td><td><b>'+fmtKWD(tot.pay)+'</b></td><td></td></tr>'+
+    '</tbody></table></div></div>';
+  if(tot.pay) h += '<div class="pay-actions"><button type="button" class="btn-outline" data-action="att-pt-print">'+t('att_pt_print')+'</button></div>';
+  return h;
+}
+function attDetailModal(kind, id){
+  const res = attCompute(uiState.attMonth);
+  const row = kind==='emp' ? res.empRows.find(function(r){ return r.emp.id===id; }) : res.ptRows.find(function(r){ return r.pt.id===id; });
+  if(!row) return;
+  const name = kind==='emp' ? row.emp.name : row.pt.name;
+  const dayName = function(d){ return new Date(d+'T00:00:00Z').toLocaleDateString(currentLang==='en'?'en-GB':'ar-KW', {weekday:'short', timeZone:'UTC'}); };
+  const body = row.list.map(function(o){
+    let st;
+    if(o.pts.length){
+      const bits = [];
+      if(o.missing) bits.push('<span class="tone-bad">'+t('att_st_missing')+'</span>');
+      if(o.late) bits.push('<span class="tone-warn">'+t('att_col_late')+' '+attFmtDur(o.late)+'</span>');
+      if(o.early) bits.push('<span class="tone-warn">'+t('att_col_early')+' '+attFmtDur(o.early)+'</span>');
+      if(o.ot) bits.push('<span class="tone-ok">'+t('att_col_ot')+' '+attFmtDur(o.ot)+(o.otKind!=='work' ? ' ('+t(o.otKind==='hol'?'att_st_hol':'att_st_rest')+')' : '')+'</span>');
+      st = bits.length ? bits.join('<br>') : (kind==='emp' ? t('att_st_ok') : '');
+    } else st = o.leave ? t('att_st_leave') : o.hol ? t('att_st_hol') : o.rest ? t('att_st_rest') : o.absent ? '<span class="tone-bad">'+t('att_st_absent')+'</span>' : '—';
+    return '<tr'+(o.pts.length ? '' : ' class="att-off"')+'><td>'+fmtDate(o.day)+' <small>'+dayName(o.day)+'</small></td><td class="num">'+(o.pts.map(attFmtClock).join(' · ')||'—')+'</td><td>'+attFmtDur(o.worked)+'</td><td>'+st+'</td></tr>';
+  }).join('');
+  openModal('<div class="att-detail"><div class="modal-header"><h3>'+escapeHtml(name)+' — '+escapeHtml(payrollMonthLabel(uiState.attMonth))+'</h3><button type="button" class="modal-close" data-action="close-modal">×</button></div>'+
+    '<div class="modal-body"><div class="table-scroll"><table class="att-days"><thead><tr><th>'+t('att_day_date')+'</th><th>'+t('att_day_punches')+'</th><th>'+t('att_day_worked')+'</th><th>'+t('att_day_status')+'</th></tr></thead><tbody>'+
+    (body || '<tr><td colspan="4">'+t('att_no_punch')+'</td></tr>')+'</tbody></table></div></div>'+
+    '<div class="modal-footer"><button type="button" class="btn-primary" data-action="close-modal">'+t('btn_close')+'</button></div></div>');
+}
+function attSettingsModal(){
+  const c = attCfg();
+  const days = currentLang==='en' ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  openModal('<form id="attSettingsForm"><div class="modal-header"><h3>'+t('att_settings')+'</h3><button type="button" class="modal-close" data-action="close-modal">×</button></div>'+
+    '<div class="modal-body"><div class="form-grid">'+
+    '<div class="field"><label>'+t('att_set_start')+'</label><input type="time" name="start" value="'+c.start+'" required></div>'+
+    '<div class="field"><label>'+t('att_set_end')+'</label><input type="time" name="end" value="'+c.end+'" required></div>'+
+    '<div class="field"><label>'+t('att_set_grace')+'</label><input type="text" inputmode="numeric" name="grace" value="'+c.grace+'"></div>'+
+    '<div class="field"><label>'+t('att_set_otmin')+'</label><input type="text" inputmode="numeric" name="otMin" value="'+c.otMin+'"></div>'+
+    '<div class="field"><label>'+t('att_set_break')+'</label><input type="text" inputmode="numeric" name="breakMin" value="'+c.breakMin+'"><div class="hint">'+t('att_set_break_hint')+'</div></div>'+
+    '<div class="field"><label>'+t('att_set_hours')+'</label><input type="text" inputmode="decimal" name="hoursPerDay" value="'+c.hoursPerDay+'"></div>'+
+    '<div class="field full"><label>'+t('att_set_rest')+'</label><div class="att-days-pick">'+days.map(function(d, i){ return '<label><input type="checkbox" name="rest" value="'+i+'"'+(c.rest.indexOf(i)!==-1?' checked':'')+'> '+d+'</label>'; }).join('')+'</div></div>'+
+    '<div class="field full"><label>'+t('att_set_rates')+'</label><div class="att-rates"><input type="text" inputmode="decimal" name="otRate" value="'+c.otRate+'" aria-label="work"><input type="text" inputmode="decimal" name="restRate" value="'+c.restRate+'" aria-label="rest"><input type="text" inputmode="decimal" name="holRate" value="'+c.holRate+'" aria-label="holiday"></div></div>'+
+    '<div class="field full"><label class="att-check"><input type="checkbox" name="dedLate"'+(c.dedLate?' checked':'')+'> '+t('att_set_ded_late')+'</label>'+
+    '<label class="att-check"><input type="checkbox" name="dedAbsent"'+(c.dedAbsent?' checked':'')+'> '+t('att_set_ded_abs')+'</label></div>'+
+    '</div></div><div class="modal-footer"><button type="button" class="btn-outline" data-action="close-modal" style="width:auto">'+t('btn_cancel')+'</button><button type="submit" class="btn-primary">'+t('btn_save_changes')+'</button></div></form>');
+}
+async function handleAttSettingsSubmit(f){
+  const c = attCfg();
+  const num = function(name, min, max, def){ const v = parseAmount(f[name].value); return isNaN(v) ? def : Math.min(max, Math.max(min, v)); };
+  c.start = f.start.value || ATT_DEFAULTS.start; c.end = f.end.value || ATT_DEFAULTS.end;
+  c.grace = num('grace', 0, 240, ATT_DEFAULTS.grace); c.otMin = num('otMin', 0, 480, ATT_DEFAULTS.otMin);
+  c.breakMin = num('breakMin', 0, 240, ATT_DEFAULTS.breakMin); c.hoursPerDay = num('hoursPerDay', 1, 16, ATT_DEFAULTS.hoursPerDay);
+  c.otRate = num('otRate', 0, 5, ATT_DEFAULTS.otRate); c.restRate = num('restRate', 0, 5, ATT_DEFAULTS.restRate); c.holRate = num('holRate', 0, 5, ATT_DEFAULTS.holRate);
+  c.rest = Array.prototype.filter.call(f.querySelectorAll('input[name=rest]'), function(x){ return x.checked; }).map(function(x){ return +x.value; });
+  c.dedLate = f.dedLate.checked; c.dedAbsent = f.dedAbsent.checked;
+  if(await attSaveConfig(c)){ toast(t('att_set_saved')); closeModal(); renderAttendanceShell(); }
+}
+let attPendingMapKey = null;
+function attPtModal(p, preset){
+  const editing = !!p;
+  p = p || {id:'', name:(preset&&preset.name)||'', bioId:(preset&&preset.bioId)||'', rate:'', phone:'', iban:'', notes:'', active:true};
+  openModal('<form id="attPtForm"><div class="modal-header"><h3>'+(editing?t('att_pt_modal_edit'):t('att_pt_modal_add'))+'</h3><button type="button" class="modal-close" data-action="close-modal">×</button></div>'+
+    '<div class="modal-body"><div class="form-grid">'+
+    '<div class="field full"><label>'+t('att_pt_name')+'</label><input type="text" name="name" maxlength="120" required value="'+escapeHtml(p.name)+'"></div>'+
+    '<div class="field"><label>'+t('att_pt_rate')+'</label><input type="text" inputmode="decimal" name="rate" required value="'+(p.rate!==''?p.rate:'')+'" placeholder="0.000"></div>'+
+    '<div class="field"><label>'+t('att_pt_bio')+'</label><input type="text" name="bioId" maxlength="40" value="'+escapeHtml(p.bioId)+'"><div class="hint">'+t('att_pt_bio_hint')+'</div></div>'+
+    '<div class="field"><label>'+t('att_pt_phone')+'</label><input type="tel" name="phone" maxlength="30" value="'+escapeHtml(p.phone)+'" placeholder="+965"></div>'+
+    '<div class="field"><label>'+t('att_pt_iban')+'</label><input type="text" name="iban" maxlength="40" value="'+escapeHtml(p.iban)+'" dir="ltr"></div>'+
+    '<div class="field full"><label>'+t('att_pt_notes')+'</label><input type="text" name="notes" maxlength="300" value="'+escapeHtml(p.notes)+'"></div>'+
+    '<div class="field full"><label class="att-check"><input type="checkbox" name="active"'+(p.active?' checked':'')+'> '+t('att_pt_active')+'</label></div>'+
+    '</div></div><div class="modal-footer"><button type="button" class="btn-outline" data-action="close-modal" style="width:auto">'+t('btn_cancel')+'</button><button type="submit" class="btn-primary">'+t('btn_save_changes')+'</button></div>'+
+    '<input type="hidden" name="ptId" value="'+(editing?p.id:'')+'"></form>');
+}
+async function handleAttPtSubmit(f){
+  const name = normText(f.name.value).slice(0,120);
+  const rate = parseAmount(f.rate.value);
+  if(!name){ toast(t('att_pt_name'),'error'); return; }
+  if(isNaN(rate) || rate < 0 || rate >= 1000){ toast(t('att_pt_rate'),'error'); return; }
+  const row = {name:name, hourly_rate:round3(rate), bio_id:normText(f.bioId.value).slice(0,40)||null, phone:normText(f.phone.value).slice(0,30)||null,
+    iban:normText(f.iban.value).replace(/\s+/g,'').toUpperCase().slice(0,40)||null, notes:normText(f.notes.value).slice(0,300)||null, active:f.active.checked};
+  const id = f.ptId.value;
+  const r = id ? await sb.from('part_timers').update(row).eq('id', id).select().single()
+               : await sb.from('part_timers').insert(Object.assign({user_id: await attGetUid()}, row)).select().single();
+  if(r.error){ toast(friendlyErr(r.error),'error'); return; }
+  const mapped = mapPartTimer(r.data);
+  state.partTimers = (state.partTimers||[]).filter(function(x){ return x.id!==mapped.id; }).concat([mapped]);
+  toast(t('att_pt_saved'));
+  closeModal();
+  if(attPendingMapKey && !id){ const k = attPendingMapKey; attPendingMapKey = null; await attSetMap(k, 'p:'+mapped.id); return; }
+  renderAttendanceShell();
+}
+async function attPtDelete(id){
+  const p = (state.partTimers||[]).find(function(x){ return x.id===id; });
+  if(!p || !(await confirmAction({message:t('att_pt_delete_confirm').replace('{n}', p.name), danger:true, confirmLabel:t('btn_delete')}))) return;
+  const r = await sb.from('part_timers').delete().eq('id', id);
+  if(r.error){ toast(friendlyErr(r.error),'error'); return; }
+  state.partTimers = state.partTimers.filter(function(x){ return x.id!==id; });
+  const cfg = attCfg(); let changed = false;
+  Object.keys(cfg.map).forEach(function(k){ if(cfg.map[k]==='p:'+id){ delete cfg.map[k]; changed = true; } });
+  if(changed) await attSaveConfig(cfg);
+  renderAttendanceShell();
+}
+function attPrintParts(){
+  const m = uiState.attMonth, res = attCompute(m);
+  const rows = res.ptRows.filter(function(r){ return r.pay; });
+  const company = currentCompanyName || 'Prime HR';
+  const total = rows.reduce(function(a,r){ return a + r.pay; }, 0);
+  let h = '<section class="prt"><header class="prt-head"><div><div class="prt-company">'+escapeHtml(company)+'</div><h1>'+t('att_pt_sheet_title')+'</h1><div>'+escapeHtml(payrollMonthLabel(m))+'</div></div>'+
+    '<div class="prt-issued">'+t('prt_issued')+'<br><b>'+fmtDate(todayStr())+'</b></div></header>'+
+    '<table class="prt-list"><thead><tr><th>#</th><th>'+t('col_name')+'</th><th>'+t('att_pt_col_days')+'</th><th>'+t('att_pt_col_hours')+'</th><th>'+t('att_pt_col_rate')+'</th><th>'+t('att_pt_col_pay')+'</th><th>'+t('att_pt_sign')+'</th></tr></thead><tbody>'+
+    rows.map(function(r, i){ return '<tr><td>'+(i+1)+'</td><td>'+escapeHtml(r.pt.name)+'</td><td>'+r.days+'</td><td>'+r.hours+'</td><td>'+fmtKWD(r.pt.rate)+'</td><td><b>'+fmtKWD(r.pay)+'</b></td><td class="sig"></td></tr>'; }).join('')+
+    '<tr class="tot"><td></td><td><b>'+t('att_pt_total')+'</b></td><td></td><td></td><td></td><td><b>'+fmtKWD(total)+'</b></td><td></td></tr></tbody></table></section>';
+  document.getElementById('printSheet').innerHTML = h;
+  window.print();
+}
+async function attExport(){
+  await loadXlsx();
+  const m = uiState.attMonth, res = attCompute(m);
+  const H = function(min){ return attHours(min); };
+  const s1 = [[t('col_employee'), t('att_linked'), t('att_col_present'), t('att_col_absent'), t('att_col_late')+' ('+t('att_m')+')', t('att_col_late')+' #', t('att_col_early')+' ('+t('att_m')+')', t('att_col_missing'), t('att_col_ot')+' ('+t('att_h')+')', '+ KWD', '− KWD']]
+    .concat(res.empRows.filter(function(r){ return r.linked; }).map(function(r){ return [r.emp.name, r.keys.join(', '), r.present, r.absent, Math.round(r.late), r.lateN, Math.round(r.early), r.missing, H(r.ot+r.otRest+r.otHol), r.otPay, r.ded]; }));
+  const s2 = [[t('col_name'), t('att_pt_bio'), t('att_pt_phone'), 'IBAN', t('att_pt_col_days'), t('att_pt_col_hours'), t('att_pt_col_rate'), t('att_pt_col_pay')]]
+    .concat(res.ptRows.map(function(r){ return [r.pt.name, r.pt.bioId, r.pt.phone, r.pt.iban, r.days, r.hours, r.pt.rate, r.pay]; }));
+  const s3 = [[t('col_name'), t('att_day_date'), t('att_day_punches'), t('att_day_worked')+' ('+t('att_h')+')', t('att_col_late')+' ('+t('att_m')+')', t('att_col_early')+' ('+t('att_m')+')', t('att_col_ot')+' ('+t('att_m')+')', t('att_day_status')]];
+  res.empRows.forEach(function(r){ r.list.forEach(function(o){ s3.push([r.emp.name, o.day, o.pts.map(attFmtClock).join(' '), H(o.worked), o.late, o.early, o.ot, o.absent ? t('att_st_absent') : o.leave ? t('att_st_leave') : o.missing ? t('att_st_missing') : '']); }); });
+  res.ptRows.forEach(function(r){ r.list.forEach(function(o){ s3.push([r.pt.name, o.day, o.pts.map(attFmtClock).join(' '), H(o.worked), '', '', '', o.missing ? t('att_st_missing') : '']); }); });
+  const wb = XLSX.utils.book_new();
+  [[s1,'att_sheet_summary'],[s2,'att_sheet_pt'],[s3,'att_sheet_days']].forEach(function(x){
+    const ws = XLSX.utils.aoa_to_sheet(x[0]); if(currentLang!=='en') ws['!views'] = [{RTL:true}];
+    XLSX.utils.book_append_sheet(wb, ws, t(x[1]).slice(0,31));
+  });
+  XLSX.writeFile(wb, 'Attendance_'+m+'.xlsx');
+}
+
+document.addEventListener('click', function(e){
+  const btn = e.target.closest('[data-action^="att-"]');
+  if(!btn) return;
+  const a = btn.dataset.action, id = btn.dataset.id;
+  if(a==='att-settings') attSettingsModal();
+  else if(a==='att-delete-month') attDeleteMonth();
+  else if(a==='att-detail') attDetailModal('emp', id);
+  else if(a==='att-pt-detail') attDetailModal('pt', id);
+  else if(a==='att-send') attSend([id]);
+  else if(a==='att-unsend') attSend([id], true);
+  else if(a==='att-send-all') attSend(state.employees.map(function(x){ return x.id; }));
+  else if(a==='att-export') attExport().catch(function(){ toast(t('err_excel_lib'),'error'); });
+  else if(a==='att-pt-add'){ attPendingMapKey = null; attPtModal(null); }
+  else if(a==='att-pt-edit') attPtModal((state.partTimers||[]).find(function(x){ return x.id===id; }));
+  else if(a==='att-pt-delete') attPtDelete(id);
+  else if(a==='att-pt-print') attPrintParts();
+});
+document.addEventListener('change', function(e){
+  const el = e.target;
+  if(el.id==='attMonth' && el.value){ uiState.attMonth = el.value; renderAttendanceShell(); return; }
+  if(el.id==='attFile'){ const f = el.files && el.files[0]; el.value = ''; attImportFile(f).catch(function(err){ toast(friendlyErr(err),'error'); }); return; }
+  if(el.classList && el.classList.contains('att-map-sel')){
+    const v = el.value; if(!v) return;
+    if(v==='new-pt'){ attPendingMapKey = el.dataset.key; attPtModal(null, {name:el.dataset.name, bioId: el.dataset.key.slice(0,2)==='n:' ? '' : el.dataset.key}); el.value = ''; return; }
+    attSetMap(el.dataset.key, v);
+  }
+});
+
 /* ============ Global event delegation ============ */
 document.addEventListener('click', function(e){
   const btn = e.target.closest('[data-action]');
@@ -4518,7 +5386,9 @@ const FORM_HANDLERS = {
   eosForm: function(f){ return handleEosSubmit(f); },
   leaveForm: function(f){ return handleLeaveSubmit(f); },
   approveForm: function(f){ return handleApproveSubmit(f); },
-  holidayForm: function(f){ return handleHolidaySubmit(f); }
+  holidayForm: function(f){ return handleHolidaySubmit(f); },
+  attSettingsForm: function(f){ return handleAttSettingsSubmit(f); },
+  attPtForm: function(f){ return handleAttPtSubmit(f); }
 };
 document.addEventListener('submit', function(e){
   const form = e.target;
