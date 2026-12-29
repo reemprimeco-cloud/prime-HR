@@ -1754,7 +1754,7 @@ function updateLeavePreview(){
   if(!empId || days<=0){ previewEl.innerHTML = ''; return; }
   const emp = state.employees.find(function(e){ return e.id===empId; });
   if(!emp){ previewEl.innerHTML = ''; return; }
-  if(form.kind && form.kind.value==='sick'){ previewEl.innerHTML = '<div class="leave-preview-row"><span>'+t('leave_sick_paid')+'</span><b class="text-positive">'+fmtNum(days,1)+' '+t('day_suffix')+'</b></div><div class="leave-preview-holidays">'+t('leave_sick_hint')+'</div>'; return; }
+  if(form.kind && form.kind.value==='sick'){ const sp = sickSplit(empId, form.dateFrom.value, days, recordId||null); const rate = (emp.leavePayBasis==='basic' ? safeNum(emp.basic) : calcCurrentSalary(emp))/30; previewEl.innerHTML = sickSplitHtml(sp)+(sp.deduct ? '<div class="leave-preview-row"><span>'+t('drw_leave_deduction')+'</span><b class="text-negative">− '+fmtKWD(round3(rate*sp.deduct))+'</b></div>' : '')+'<div class="leave-preview-holidays">'+t('leave_sick_hint')+'</div>'; return; }
   const firstSix = inFirstSixMonths(emp, form.dateFrom.value);
   const available = paidAvailableFor(empId, form.dateFrom.value, recordId||null);
   const paidDays = Math.min(days, available);
@@ -1926,6 +1926,30 @@ function leaveAccruedFor(emp, asOf){
     return round2(emp.leaveOpeningBalance + calcYears(emp.leaveOpeningDate, asOf) * 30);
   }
   return round2(calcYears(emp.hireDate, asOf) * 30);
+}
+/* Art. 69: sick leave per calendar year — 15 days full pay, 10 at 3/4, 10 at 1/2, 10 at 1/4, then up to 30 unpaid.
+   Partial pay is stored as "unpaid-equivalent" days so payroll deducts it at the leave daily rate. */
+const SICK_TIERS = [[15,1],[10,0.75],[10,0.5],[10,0.25],[Infinity,0]];
+function sickUsedBefore(empId, dateFrom, excludeId){
+  const y = String(dateFrom||'').slice(0,4);
+  return state.leaveRecords.filter(function(r){ return r.employeeId===empId && r.kind==='sick' && r.id!==excludeId && String(r.dateFrom).slice(0,4)===y && r.dateFrom < dateFrom; })
+    .reduce(function(n,r){ return n + safeNum(r.days); }, 0);
+}
+function sickSplit(empId, dateFrom, days, excludeId){
+  const before = sickUsedBefore(empId, dateFrom, excludeId);
+  let pos = before, left = safeNum(days), deduct = 0; const parts = [];
+  let start = 0;
+  SICK_TIERS.forEach(function(tr){
+    const end = start + tr[0];
+    if(left > 0 && pos < end){ const take = Math.min(left, end - pos); parts.push({days:take, rate:tr[1]}); deduct += take*(1-tr[1]); left -= take; pos += take; }
+    start = end;
+  });
+  return {before:before, parts:parts, deduct:round2(deduct), paid:round2(safeNum(days)-deduct)};
+}
+function sickSplitHtml(sp){
+  return '<div class="leave-preview-row"><span>'+t('sick_used_before')+'</span><b>'+fmtNum(sp.before,1)+' '+t('day_suffix')+'</b></div>'+
+    sp.parts.map(function(x){ return '<div class="leave-preview-row"><span>'+t('sick_rate_'+String(x.rate*100))+'</span><b'+(x.rate<1?' class="text-negative"':' class="text-positive"')+'>'+fmtNum(x.days,1)+' '+t('day_suffix')+'</b></div>'; }).join('')+
+    (sp.deduct ? '<div class="leave-preview-row"><span>'+t('sick_deduct_eq')+'</span><b class="text-negative">'+fmtNum(sp.deduct,2)+' '+t('day_suffix')+'</b></div>' : '');
 }
 function countsTowardBalance(emp, r){
   if(r.kind==='sick') return false; // Art. 69: sick leave has its own allowance, it never uses annual leave
@@ -3398,6 +3422,7 @@ function renderDrawer(){
     kv(t('drw_leave_accrued'), numSpan(fmtNum(d.leaveAccrued,1))+' '+t('eos_preview_days'))+
     kv(t('drw_leave_taken'), numSpan(fmtNum(d.leaveTaken,1))+' '+t('eos_preview_days'))+
     kv(t('drw_leave_balance'), numSpan(fmtNum(d.leaveBalance,1))+' '+t('eos_preview_days'), 'settle-strong')+
+    (function(){ const y = String(new Date().getFullYear()); const n = state.leaveRecords.filter(function(r){ return r.employeeId===emp.id && r.kind==='sick' && String(r.dateFrom).slice(0,4)===y; }).reduce(function(a,r){ return a+safeNum(r.days); },0); return n ? kv(t('sick_this_year').replace('{y}', y), numSpan(fmtNum(n,1))+' '+t('eos_preview_days')+' · '+t('sick_full_left').replace('{n}', Math.max(0,15-n))) : ''; })()+
     (d.leaveUnpaidDays ? kv(t('drw_leave_unpaid'), numSpan(fmtNum(d.leaveUnpaidDays,1))+' '+t('eos_preview_days'))+kv(t('drw_leave_deduction'), '− '+fmtKWD(d.leaveUnpaidDeduction)) : '');
   leaveBody += leaves.length ? '<ul class="drw-list">'+leaves.slice(0,6).map(function(r){
       const paid = r.paidDays!=null ? r.paidDays : r.days;
@@ -4047,9 +4072,8 @@ async function handleLeaveSubmit(form){
 
   // Automatically split into paid (from available balance) vs unpaid (excess)
   data.kind = (hasLeaveType && fd.get('kind')==='sick') ? 'sick' : 'annual';
-  const available = data.kind==='sick' ? totalDays : paidAvailableFor(employeeId, data.dateFrom, id||null);
-  data.paidDays = round2(Math.min(totalDays, available));
-  data.unpaidDays = round2(Math.max(0, totalDays - available));
+  if(data.kind==='sick'){ const sp = sickSplit(employeeId, data.dateFrom, totalDays, id||null); data.paidDays = sp.paid; data.unpaidDays = sp.deduct; }
+  else { const available = paidAvailableFor(employeeId, data.dateFrom, id||null); data.paidDays = round2(Math.min(totalDays, available)); data.unpaidDays = round2(Math.max(0, totalDays - available)); }
 
   const dbRow = { employee_id:data.employeeId, date_from:data.dateFrom, date_to:data.dateTo, days:data.days,
     paid_days:data.paidDays, unpaid_days:data.unpaidDays, notes:data.notes };
@@ -4491,7 +4515,16 @@ Object.assign(TR, {
   leave_kind_sick: {ar:'مرضية مدفوعة (لا تُخصم من الرصيد)', en:'Paid sick leave (does not use balance)'},
   leave_kind_sick_short: {ar:'مرضية', en:'Sick'},
   leave_sick_paid: {ar:'أيام مرضية مدفوعة', en:'Paid sick days'},
-  leave_sick_hint: {ar:'الإجازة المرضية لها رصيد مستقل (قانون العمل م69) ولا تنقص من الإجازة السنوية. سجّلها مع العذر الطبي في الملاحظات.', en:'Sick leave has its own allowance (Labour Law Art. 69) and does not reduce annual leave. Note the medical certificate.'},
+  sick_used_before: {ar:'مرضية سابقة هذه السنة', en:'Sick days already this year'},
+  sick_rate_100: {ar:'بأجر كامل', en:'Full pay'},
+  sick_rate_75: {ar:'بثلاثة أرباع الأجر', en:'Three-quarter pay'},
+  sick_rate_50: {ar:'بنصف الأجر', en:'Half pay'},
+  sick_rate_25: {ar:'بربع الأجر', en:'Quarter pay'},
+  sick_rate_0: {ar:'بدون أجر', en:'Unpaid'},
+  sick_deduct_eq: {ar:'يعادل خصم أيام', en:'Equivalent deducted days'},
+  sick_this_year: {ar:'إجازات مرضية {y}', en:'Sick leave {y}'},
+  sick_full_left: {ar:'متبقٍ بأجر كامل {n}', en:'{n} full-pay days left'},
+  leave_sick_hint: {ar:'الإجازة المرضية لا تنقص من الإجازة السنوية. في السنة: أول 15 يوماً بأجر كامل، ثم 10 بثلاثة أرباع، ثم 10 بالنصف، ثم 10 بالربع، وبعدها بدون أجر (قانون العمل م69). سجّل العذر الطبي في الملاحظات.', en:'Sick leave does not reduce annual leave. Each year: first 15 days full pay, then 10 at three-quarters, 10 at half, 10 at a quarter, then unpaid (Labour Law Art. 69). Note the medical certificate.'},
   pay_on_leave: {ar:'في إجازة مدفوعة {n} يوم من {m}: المبلغ راتب الإجازة', en:'On paid leave {n} of {m} days: this is leave pay'},
   slip_leave: {ar:'إجازة مدفوعة خلال الشهر', en:'Paid leave this month'},
   slip_leave_note: {ar:'المبلغ المستحق عن أيام الإجازة هو راتب إجازة مدفوعة.', en:'The amount for the leave days is paid leave pay.'},
