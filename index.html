@@ -1831,28 +1831,28 @@ function calcEOS(years, salary, terminationType){
   if(years < 10) return (base * 2) / 3;
   return base;                                     // ≥10 years: full entitlement
 }
-function getEmployeeLoansRemaining(empId){
-  const recs = state.loans.filter(function(l){ return l.employeeId===empId; });
+function getEmployeeLoansRemaining(empId, asOf){
+  const recs = state.loans.filter(function(l){ return l.employeeId===empId && (!asOf || !l.date || l.date <= asOf); });
   const orig = recs.reduce(function(s,l){ return s+safeNum(l.original); },0);
   const ded = recs.reduce(function(s,l){ return s+safeNum(l.deducted); },0);
   return orig-ded;
 }
 /* Salary the company still owes an employee: deferred amounts minus later repayments */
-function getEmployeeArrears(empId){
-  return round3((state.arrears||[]).filter(function(a){ return a.employeeId===empId; })
+function getEmployeeArrears(empId, asOf){
+  return round3((state.arrears||[]).filter(function(a){ return a.employeeId===empId && (!asOf || !a.month || a.month <= asOf.slice(0,7)); })
     .reduce(function(s,a){ return s + (a.kind==='deferred' ? a.amount : -a.amount); }, 0));
 }
-function getEmployeeEosPaid(empId){
-  return state.eosPayments.filter(function(p){ return p.employeeId===empId; }).reduce(function(s,p){ return s+safeNum(p.paid); },0);
+function getEmployeeEosPaid(empId, asOf){
+  return state.eosPayments.filter(function(p){ return p.employeeId===empId && (!asOf || !p.date || p.date <= asOf); }).reduce(function(s,p){ return s+safeNum(p.paid); },0);
 }
-function computeEmployeeDerived(emp){
+function computeEmployeeDerived(emp, asOf){
   const currentSalary = calcCurrentSalary(emp);
   const eosSalary = emp.eosPayBasis === 'basic' ? emp.basic : currentSalary;
   const isTerminated = emp.status === 'terminated';
   // Active employees: two side-by-side estimates (no single assumption imposed) —
   // "employer" = full entitlement from day one (no minimum), "resignation" = the 3/5/10-year tiers.
   // Terminated employees: figures freeze on the actual end date, using the actual termination type.
-  const asOfDate = isTerminated ? emp.serviceEndDate : null;
+  const asOfDate = isTerminated ? (asOf && asOf < emp.serviceEndDate ? asOf : emp.serviceEndDate) : (asOf || null);
   const years = calcYears(emp.hireDate, asOfDate);
   let eos, eosEmployer, eosResignation;
   if(isTerminated){
@@ -1868,19 +1868,19 @@ function computeEmployeeDerived(emp){
   const leavePayBasis = emp.leavePayBasis === 'basic' ? emp.basic : currentSalary;
   const dailyRate = leavePayBasis / 30;
   // Leave: 2.5 days accrued per month worked (30 days/year — Kuwait Labor Law Art. 70)
-  const empLeaveRecords = state.leaveRecords.filter(function(r){ return r.employeeId===emp.id; });
+  const empLeaveRecords = state.leaveRecords.filter(function(r){ return r.employeeId===emp.id && (!asOf || r.dateFrom <= asOf); });
   const leaveYear = (asOfDate || todayStr()).slice(0,4);
   const leaveAccrued = leavePolicy==='reset' ? yearEntitlement(emp, leaveYear) : leaveAccruedFor(emp, asOfDate);
   // Only PAID days reduce the accrued balance — unpaid days are absence beyond entitlement, tracked separately.
-  const leaveTaken = leavePolicy==='reset' ? yearTaken(emp, leaveYear, null) : empLeaveRecords.filter(function(r){ return countsTowardBalance(emp, r); }).reduce(function(s,r){ return s+safeNum(r.paidDays!=null?r.paidDays:r.days); }, 0);
+  const leaveTaken = leavePolicy==='reset' ? yearTaken(emp, leaveYear, null, asOf) : empLeaveRecords.filter(function(r){ return countsTowardBalance(emp, r); }).reduce(function(s,r){ return s+safeNum(r.paidDays!=null?r.paidDays:r.days); }, 0);
   const leaveUnpaidDays = empLeaveRecords.reduce(function(s,r){ return s+safeNum(r.unpaidDays||0); }, 0);
   const leaveUnpaidDeduction = round3(dailyRate * leaveUnpaidDays);
   const leaveBalance = Math.max(0, leaveAccrued - leaveTaken);
   const leavePay = dailyRate * leaveBalance;
-  const loansRemaining = getEmployeeLoansRemaining(emp.id);
-  const eosPaid = getEmployeeEosPaid(emp.id);
+  const loansRemaining = getEmployeeLoansRemaining(emp.id, asOf);
+  const eosPaid = getEmployeeEosPaid(emp.id, asOf);
   // Unpaid-leave days are deducted from the monthly salary when they occur, so they are not subtracted again here
-  const arrearsOwed = Math.max(0, getEmployeeArrears(emp.id));
+  const arrearsOwed = Math.max(0, getEmployeeArrears(emp.id, asOf));
   const netDue = eos + leavePay - loansRemaining - eosPaid + arrearsOwed;
   return {currentSalary, eosSalary, years, eos, eosEmployer, eosResignation, leaveAccrued, leaveTaken, leaveBalance, leavePay, dailyRate, leaveUnpaidDays, leaveUnpaidDeduction, loansRemaining, eosPaid, arrearsOwed, netDue, isFinal:isTerminated};
 }
@@ -1934,9 +1934,9 @@ function yearEntitlement(emp, year){
   if(emp.hireDate && emp.hireDate.slice(0,4) > y) return 0;
   return 30;
 }
-function yearTaken(emp, year, excludeId){
+function yearTaken(emp, year, excludeId, upTo){
   const y = String(year);
-  return state.leaveRecords.filter(function(r){ return r.employeeId===emp.id && r.id!==excludeId && r.kind!=='sick' && String(r.dateFrom).slice(0,4)===y; })
+  return state.leaveRecords.filter(function(r){ return r.employeeId===emp.id && r.id!==excludeId && r.kind!=='sick' && (r.chargeYear || String(r.dateFrom).slice(0,4))===y && (!upTo || r.dateFrom <= upTo); })
     .reduce(function(s,r){ return s+safeNum(r.paidDays!=null?r.paidDays:r.days); }, 0);
 }
 function leaveAccruedFor(emp, asOf){
@@ -1981,7 +1981,7 @@ function inFirstSixMonths(emp, dateFrom){
 function paidAvailableFor(empId, dateFrom, excludeRecordId){
   const emp = state.employees.find(function(e){ return e.id===empId; });
   if(!emp || inFirstSixMonths(emp, dateFrom)) return 0;
-  if(leavePolicy==='reset'){ const y = String(dateFrom || todayStr()).slice(0,4); return Math.max(0, yearEntitlement(emp, y) - yearTaken(emp, y, excludeRecordId)); }
+  if(leavePolicy==='reset'){ const cyEl = document.querySelector('#leaveForm [name=chargeYear]'); const y = (cyEl && cyEl.value) || String(dateFrom || todayStr()).slice(0,4); return Math.max(0, yearEntitlement(emp, y) - yearTaken(emp, y, excludeRecordId)); }
   return leaveBalanceExcluding(empId, excludeRecordId);
 }
 /* Available leave balance for an employee EXCLUDING a specific record (used when editing that record) */
@@ -2003,6 +2003,7 @@ let hasJobTitle = false;
 let hasGender = false;
 let hasWorkPermit = false;
 let hasLeaveType = false;
+let hasChargeYear = false;
 let state = defaultState();
 
 /* DB row <-> app object mappers (DB uses snake_case, app uses camelCase) */
@@ -2031,7 +2032,7 @@ function mapEosFromDb(r){
 }
 function mapLeaveFromDb(r){
   return { id:r.id, employeeId:r.employee_id, dateFrom:r.date_from, dateTo:r.date_to, days:Number(r.days),
-    paidDays:Number(r.paid_days!=null?r.paid_days:r.days), unpaidDays:Number(r.unpaid_days||0), notes:r.notes||'', kind:r.leave_type||'annual' };
+    paidDays:Number(r.paid_days!=null?r.paid_days:r.days), unpaidDays:Number(r.unpaid_days||0), notes:r.notes||'', kind:r.leave_type||'annual', chargeYear:r.charge_year!=null ? String(r.charge_year) : '' };
 }
 
 function setSyncStatus(ok, msg){
@@ -2068,6 +2069,7 @@ async function loadDataFromSupabase(){
   state.leaveRecords = leaveRes.data.map(mapLeaveFromDb);
   const docProbe = sb.from('employees').select('civil_id').limit(1).then(function(r){ hasDocCols = !r.error; }, function(){ hasDocCols = false; });
   const leaveTypeProbe = sb.from('leave_records').select('leave_type').limit(1).then(function(r){ hasLeaveType = !r.error; }, function(){ hasLeaveType = false; });
+  const chargeYearProbe = sb.from('leave_records').select('charge_year').limit(1).then(function(r){ hasChargeYear = !r.error; }, function(){ hasChargeYear = false; });
   const permitProbe = sb.from('employees').select('work_permit_expiry').limit(1).then(function(r){ hasWorkPermit = !r.error; }, function(){ hasWorkPermit = false; });
   const genderProbe = sb.from('employees').select('gender').limit(1).then(function(r){ hasGender = !r.error; }, function(){ hasGender = false; });
   const jobProbe = sb.from('employees').select('job_title').limit(1).then(function(r){ hasJobTitle = !r.error; }, function(){ hasJobTitle = false; });
@@ -2077,7 +2079,7 @@ async function loadDataFromSupabase(){
   }, function(){ hasArrears = false; state.arrears = []; });
   const runsLoad = loadPayrollRuns();
   const attLoad = loadAttendanceBase();
-  await holidaysLoad; await openingProbe; await docProbe; await jobProbe; await genderProbe; await permitProbe; await leaveTypeProbe; await arrearsLoad; await runsLoad; await attLoad;
+  await holidaysLoad; await openingProbe; await docProbe; await jobProbe; await genderProbe; await permitProbe; await leaveTypeProbe; await chargeYearProbe; await arrearsLoad; await runsLoad; await attLoad;
   state.nextEmployeeNo = state.employees.reduce(function(m,e){ return Math.max(m, e.no); }, 0) + 1;
   setSyncStatus(true);
   return true;
@@ -3053,6 +3055,7 @@ function renderEmployeesShell(){
   html += '<div class="section-toolbar"><h2>'+t('emp_title')+' <span style="color:var(--text-muted);font-weight:600;font-size:.85rem">('+state.employees.length+')</span></h2>';
   html += '<div class="toolbar-actions">';
   html += '<input type="text" class="search-input" id="employeeSearch" aria-label="'+t('emp_search_placeholder')+'" placeholder="'+t('emp_search_placeholder')+'" value="'+escapeHtml(uiState.employeeSearch)+'">';
+  html += '<button class="btn-outline" data-action="open-asof-report">'+t('asof_btn')+'</button>';
   html += '<button class="btn-primary" data-action="open-add-employee">'+t('btn_add_employee')+'</button>';
   html += '</div></div>';
   const sortTh = function(key, label){
@@ -4048,6 +4051,7 @@ function leaveModalHtml(r){
     '<div class="modal-body"><div class="form-grid">'+
       '<div class="field full"><label>'+t('field_employee_req')+'</label><select name="employeeId" required onchange="updateLeavePreview()"><option value="">'+t('select_employee')+'</option>'+empOptions+'</select></div>'+
       (hasLeaveType ? '<div class="field full"><label>'+t('leave_kind')+'</label><select name="kind" onchange="updateLeavePreview()"><option value="annual"'+(r.kind!=='sick'?' selected':'')+'>'+t('leave_kind_annual')+'</option><option value="sick"'+(r.kind==='sick'?' selected':'')+'>'+t('leave_kind_sick')+'</option></select></div>' : '')+
+      ((hasChargeYear && leavePolicy==='reset') ? (function(){ const y0 = new Date().getFullYear(); let o = '<option value="">'+t('leave_charge_auto')+'</option>'; for(let y=y0-2; y<=y0+1; y++) o += '<option value="'+y+'"'+(String(r.chargeYear||'')===String(y)?' selected':'')+'>'+y+'</option>'; return '<div class="field full"><label>'+t('leave_charge_year')+'</label><select name="chargeYear" onchange="updateLeavePreview()">'+o+'</select></div>'; })() : '')+
       '<div class="field"><label>'+t('field_from_date_req')+'</label><input type="date" name="dateFrom" required value="'+r.dateFrom+'" onchange="updateLeaveDays()"></div>'+
       '<div class="field"><label>'+t('field_to_date_req')+'</label><input type="date" name="dateTo" required value="'+r.dateTo+'" onchange="updateLeaveDays()"></div>'+
       '<div class="field full"><label>'+t('field_days')+'</label><input type="text" inputmode="decimal" name="days" value="'+r.days+'" oninput="updateLeavePreview()"><div class="hint">'+t('hint_days_auto')+'</div></div>'+
@@ -4092,12 +4096,14 @@ async function handleLeaveSubmit(form){
 
   // Automatically split into paid (from available balance) vs unpaid (excess)
   data.kind = (hasLeaveType && fd.get('kind')==='sick') ? 'sick' : 'annual';
+  data.chargeYear = (hasChargeYear && data.kind!=='sick') ? (fd.get('chargeYear')||'') : '';
   if(data.kind==='sick'){ const sp = sickSplit(employeeId, data.dateFrom, totalDays, id||null); data.paidDays = sp.paid; data.unpaidDays = sp.deduct; }
   else { const available = paidAvailableFor(employeeId, data.dateFrom, id||null); data.paidDays = round2(Math.min(totalDays, available)); data.unpaidDays = round2(Math.max(0, totalDays - available)); }
 
   const dbRow = { employee_id:data.employeeId, date_from:data.dateFrom, date_to:data.dateTo, days:data.days,
     paid_days:data.paidDays, unpaid_days:data.unpaidDays, notes:data.notes };
   if(hasLeaveType) dbRow.leave_type = data.kind;
+  if(hasChargeYear && fd.has('chargeYear')) dbRow.charge_year = data.chargeYear ? +data.chargeYear : null;
   if(id){
     const { error } = await sb.from('leave_records').update(dbRow).eq('id', id);
     if(error){ writeFailed(t('err_save_generic'), error); return; }
@@ -4530,6 +4536,21 @@ async function resetAllData(){
    Punches per month live in attendance_months; settings + device-ID mapping in attendance_config. */
 Object.assign(TR, {
   nav_att: {ar:'الحضور والبصمة', en:'Attendance'},
+  leave_charge_year: {ar:'تُحسب من رصيد سنة', en:'Charged to year'},
+  leave_charge_auto: {ar:'سنة بداية الإجازة (تلقائي)', en:'Year the leave starts (auto)'},
+  asof_btn: {ar:'تقرير بتاريخ', en:'Statement as of'},
+  asof_title: {ar:'كشف مستحقات الموظفين', en:'Employee entitlements statement'},
+  asof_hint: {ar:'اختر الشهر، ويُحسب الكشف بتاريخ آخر يوم فيه (مثلاً ديسمبر = 31/12) لكل موظف: مدة الخدمة، نهاية الخدمة، رصيد وبدل الإجازة، الرواتب المؤجلة، السلف، وصافي المستحق.', en:'Pick a month; the statement is computed as of its last day (e.g. December = 31/12) for every employee: service, EOS, leave balance and pay, owed salary, loans and net due.'},
+  asof_month: {ar:'الشهر', en:'Month'},
+  asof_date_note: {ar:'بتاريخ {d}', en:'As of {d}'},
+  asof_as_of: {ar:'بتاريخ', en:'As of'},
+  asof_excel: {ar:'تصدير Excel', en:'Export Excel'},
+  asof_print: {ar:'طباعة / PDF', en:'Print / PDF'},
+  asof_col_eos: {ar:'نهاية الخدمة (صافي)', en:'EOS (net)'},
+  asof_col_leave: {ar:'رصيد الإجازة', en:'Leave balance'},
+  asof_col_owed: {ar:'رواتب مؤجلة', en:'Salary owed'},
+  asof_col_loans: {ar:'سلف عليه', en:'Loans'},
+  asof_legal: {ar:'نهاية الخدمة محسوبة على أساس إنهاء صاحب العمل للموظفين على رأس العمل. السلف المتبقية تُعرض حسب رصيدها الحالي.', en:'EOS shown on the employer-termination basis for active employees. Remaining loans are shown at their current balance.'},
   leave_policy: {ar:'سياسة رصيد الإجازة', en:'Leave balance policy'},
   leave_policy_accrue: {ar:'الرصيد يتراكم', en:'Balance carries over'},
   leave_policy_reset: {ar:'30 يوم سنوياً (يتصفّر)', en:'30 days/year (resets)'},
@@ -5373,6 +5394,70 @@ document.addEventListener('change', function(e){
     if(v==='new-pt'){ attPendingMapKey = el.dataset.key; attPtModal(null, {name:el.dataset.name, bioId: el.dataset.key.slice(0,2)==='n:' ? '' : el.dataset.key}); el.value = ''; return; }
     attSetMap(el.dataset.key, v);
   }
+});
+
+
+/* ============ Statement as of a date (year-end / any month-end) ============ */
+function asofLastDay(ym){ const d = new Date(+ym.slice(0,4), +ym.slice(5,7), 0); return todayStrOf(d); }
+function asofDefaultMonth(){ const d = new Date(); return d.getMonth()===11 || d.getMonth()===0 ? (d.getMonth()===0 ? (d.getFullYear()-1)+'-12' : d.getFullYear()+'-12') : todayStr().slice(0,7); }
+function openAsofReport(){
+  const m = uiState.asofMonth || asofDefaultMonth();
+  openModal('<div class="modal-header"><h3>'+t('asof_title')+'</h3><button type="button" class="modal-close" data-action="close-modal">×</button></div>'+
+    '<div class="modal-body"><p class="dm-hint" style="margin-top:0">'+t('asof_hint')+'</p>'+
+    '<div class="form-grid"><div class="field full"><label for="asofMonth">'+t('asof_month')+'</label><input type="month" id="asofMonth" value="'+m+'" max="'+todayStr().slice(0,7)+'"></div></div>'+
+    '<p class="drw-note" id="asofDateNote">'+t('asof_date_note').replace('{d}', fmtDate(asofLastDay(m)))+'</p>'+
+    '<div class="dm-actions" style="margin-top:12px"><button type="button" class="btn-primary" data-action="asof-excel">'+t('asof_excel')+'</button><button type="button" class="btn-outline" data-action="asof-print">'+t('asof_print')+'</button></div></div>');
+}
+function asofRows(asOf){
+  return state.employees.filter(function(e){ return e.hireDate && e.hireDate <= asOf && !(e.status==='terminated' && e.serviceEndDate && e.serviceEndDate < asOf.slice(0,8)+'01'); })
+    .sort(function(a,b){ return (a.no||0)-(b.no||0); })
+    .map(function(e){ return {e:e, d:computeEmployeeDerived(e, asOf)}; });
+}
+function asofSelected(){ const el = document.getElementById('asofMonth'); const m = (el && el.value) || asofDefaultMonth(); uiState.asofMonth = m; return asofLastDay(m); }
+function asofExport(){
+  if(typeof XLSX==='undefined'){ toast(t('err_excel_lib'),'error'); return; }
+  const asOf = asofSelected(), rows = asofRows(asOf), ar = currentLang==='ar';
+  const head = ar ? ['رقم','الاسم','المسمى','تاريخ التعيين','مدة الخدمة (سنة)','الأساسي','البدلات','إجمالي الراتب','نهاية الخدمة (صاحب العمل)','نهاية الخدمة (استقالة)','المدفوع من نهاية الخدمة','رصيد الإجازة (يوم)','بدل الإجازة','رواتب مؤجلة للموظف','سلف متبقية عليه','صافي المستحق']
+                  : ['No.','Name','Job title','Hire date','Years','Basic','Allowances','Total salary','EOS (employer)','EOS (resignation)','EOS paid','Leave balance (days)','Leave pay','Salary owed','Loans remaining','Net due'];
+  const tot = new Array(head.length).fill('');
+  const data = rows.map(function(x){ const e = x.e, d = x.d;
+    const eosE = d.isFinal ? d.eos : d.eosEmployer, eosR = d.isFinal ? d.eos : d.eosResignation;
+    return [e.no, e.name, e.jobTitle||'', e.hireDate, round2(d.years), round3(e.basic), round3(d.currentSalary-safeNum(e.basic)), round3(d.currentSalary), round3(eosE), round3(eosR), round3(d.eosPaid), round2(d.leaveBalance), round3(d.leavePay), round3(d.arrearsOwed), round3(d.loansRemaining), round3(d.netDue)];
+  });
+  [5,6,7,8,9,10,12,13,14,15].forEach(function(i){ tot[i] = round3(data.reduce(function(a,r){ return a + (+r[i]||0); }, 0)); });
+  tot[1] = ar ? 'الإجمالي' : 'Total';
+  const title = [(currentCompanyName||'Prime HR')+' — '+t('asof_title')+' '+asOf];
+  const ws = XLSX.utils.aoa_to_sheet([title, [], head].concat(data, [tot]));
+  ws['!cols'] = head.map(function(h, i){ return {wch: i===1 ? 30 : Math.max(10, String(h).length+2)}; });
+  if(ar) ws['!views'] = [{RTL:true}];
+  const wb = XLSX.utils.book_new(); if(ar) wb.Workbook = {Views:[{RTL:true}]};
+  XLSX.utils.book_append_sheet(wb, ws, 'As of '+asOf);
+  XLSX.writeFile(wb, 'Prime_HR_Statement_'+asOf+'.xlsx');
+  toast(t('toast_saved'));
+}
+function asofPrint(){
+  const asOf = asofSelected(), rows = asofRows(asOf), company = currentCompanyName || 'Prime HR';
+  const sum = function(f){ return rows.reduce(function(a,x){ return a + f(x); }, 0); };
+  let h = '<section class="prt"><header class="prt-head"><div><div class="prt-company">'+escapeHtml(company)+'</div><h1>'+t('asof_title')+'</h1><div>'+t('asof_as_of')+' '+fmtDate(asOf)+'</div></div>'+
+    '<div class="prt-issued">'+t('prt_issued')+'<br><b>'+fmtDate(todayStr())+'</b></div></header>'+
+    '<table class="prt-list"><thead><tr><th>#</th><th>'+t('col_name')+'</th><th>'+t('col_years')+'</th><th>'+t('col_total_salary')+'</th><th>'+t('asof_col_eos')+'</th><th>'+t('asof_col_leave')+'</th><th>'+t('asof_col_owed')+'</th><th>'+t('asof_col_loans')+'</th><th>'+t('col_net_due')+'</th></tr></thead><tbody>'+
+    rows.map(function(x){ const d = x.d; const eos = d.isFinal ? d.eos : d.eosEmployer;
+      return '<tr><td>'+numSpan(x.e.no)+'</td><td>'+escapeHtml(x.e.name)+'</td><td>'+numSpan(fmtNum(d.years,2))+'</td><td>'+fmtKWD(d.currentSalary)+'</td><td>'+fmtKWD(Math.max(0,eos-d.eosPaid))+'</td><td>'+numSpan(fmtNum(d.leaveBalance,1))+' '+t('day_suffix')+'<br>'+fmtKWD(d.leavePay)+'</td><td>'+fmtKWD(d.arrearsOwed)+'</td><td>'+fmtKWD(d.loansRemaining)+'</td><td><b>'+fmtKWD(d.netDue)+'</b></td></tr>'; }).join('')+
+    '<tr class="tot"><td></td><th>'+t('att_pt_total')+'</th><td></td><td>'+fmtKWD(sum(function(x){ return x.d.currentSalary; }))+'</td><td>'+fmtKWD(sum(function(x){ return Math.max(0,(x.d.isFinal?x.d.eos:x.d.eosEmployer)-x.d.eosPaid); }))+'</td><td>'+fmtKWD(sum(function(x){ return x.d.leavePay; }))+'</td><td>'+fmtKWD(sum(function(x){ return x.d.arrearsOwed; }))+'</td><td>'+fmtKWD(sum(function(x){ return x.d.loansRemaining; }))+'</td><td>'+fmtKWD(sum(function(x){ return x.d.netDue; }))+'</td></tr>'+
+    '</tbody></table><p class="prt-legal">'+t('asof_legal')+'</p><footer class="prt-foot">'+t('prt_footer')+'</footer></section>';
+  document.getElementById('printSheet').innerHTML = h;
+  document.title = t('asof_title')+' — '+asOf;
+  window.print();
+}
+document.addEventListener('click', function(e){
+  const b = e.target.closest('[data-action]'); if(!b) return;
+  const a = b.getAttribute('data-action');
+  if(a==='open-asof-report') openAsofReport();
+  else if(a==='asof-excel') loadXlsx().then(asofExport, function(){ toast(t('err_excel_lib'),'error'); });
+  else if(a==='asof-print') asofPrint();
+});
+document.addEventListener('change', function(e){
+  if(e.target && e.target.id==='asofMonth'){ const n = document.getElementById('asofDateNote'); if(n && e.target.value) n.innerHTML = t('asof_date_note').replace('{d}', fmtDate(asofLastDay(e.target.value))); }
 });
 
 /* ============ Global event delegation ============ */
