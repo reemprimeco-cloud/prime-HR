@@ -2487,6 +2487,17 @@ function monthBounds(m){
   const last = new Date(Date.UTC(y, mo, 0)).getUTCDate();
   return {from: m+'-01', to: m+'-'+String(last).padStart(2,'0'), days: last};
 }
+/* Calendar days of paid leave inside month m (overlapping records merged), for labelling pay as leave pay */
+function paidLeaveInMonth(empId, m){
+  const b = monthBounds(m);
+  const ranges = state.leaveRecords.filter(function(r){ return r.employeeId===empId && safeNum(r.paidDays!=null?r.paidDays:r.days) > 0 && r.dateFrom <= b.to && r.dateTo >= b.from; })
+    .map(function(r){ return [r.dateFrom < b.from ? b.from : r.dateFrom, r.dateTo > b.to ? b.to : r.dateTo]; })
+    .sort(function(x,y){ return x[0].localeCompare(y[0]); });
+  const merged = [];
+  ranges.forEach(function(r){ const last = merged[merged.length-1]; if(last && r[0] <= last[1]){ if(r[1] > last[1]) last[1] = r[1]; } else merged.push(r.slice()); });
+  const days = merged.reduce(function(n,r){ return n + calendarDaysBetween(r[0], r[1]); }, 0);
+  return days ? {days:days, from:merged[0][0], to:merged[merged.length-1][1]} : null;
+}
 function payrollDraftKey(m){ return 'primeHR_payroll:'+(currentUserEmail||'local')+':'+m; }
 function loadPayrollDraft(m){ try{ return JSON.parse(localStorage.getItem(payrollDraftKey(m)) || '{}'); }catch(e){ return {}; } }
 function savePayrollDraft(m, d){ try{ localStorage.setItem(payrollDraftKey(m), JSON.stringify(d)); }catch(e){} }
@@ -2620,7 +2631,7 @@ function renderPayrollShell(){
       const why = payDiffs(l);
       const num = function(field, val, max){ if(l.frozen) return val ? fmtKWD(val) : '—'; return '<input type="text" inputmode="decimal" class="pay-in" data-pay="'+field+'" data-id="'+id+'" value="'+(val?val:'')+'" placeholder="0" aria-label="'+t('pay_'+field)+' — '+escapeHtml(l.emp.name)+'"'+(max!=null?' data-max="'+max+'"':'')+'>'; };
       return '<tr>'+
-        '<td>'+empLink(id)+(l.prorated?'<div class="cell-note">'+t('pay_prorated').replace('{d}', l.workedDays).replace('{m}', l.monthDays)+'</div>':'')+(l.missing.length?'<div class="cell-note warn-note">'+t('pay_missing_short')+'</div>':'')+'</td>'+
+        '<td>'+empLink(id)+(function(){ const pl = paidLeaveInMonth(id, m); return pl ? '<div class="cell-note ok-note">'+t('pay_on_leave').replace('{n}', pl.days).replace('{m}', l.monthDays)+'</div>' : ''; })()+(l.prorated?'<div class="cell-note">'+t('pay_prorated').replace('{d}', l.workedDays).replace('{m}', l.monthDays)+'</div>':'')+(l.missing.length?'<div class="cell-note warn-note">'+t('pay_missing_short')+'</div>':'')+'</td>'+
         '<td>'+fmtKWD(l.gross)+'</td>'+
         '<td>'+num('bonus', l.bonus)+(!l.frozen && l.bonus ? noteIn('bonusNote', l.bonusNote, 'pay_reason_ph_bonus') : '')+'</td>'+
         '<td>'+(l.unpaid ? '− '+fmtKWD(l.unpaid)+'<div class="cell-note">'+fmtNum(l.unpaidDays,1)+' '+t('day_suffix')+'</div>' : '—')+'</td>'+
@@ -2774,6 +2785,7 @@ function printPayslips(empId, month){
   const row = function(label, val, cls){ return '<tr'+(cls?' class="'+cls+'"':'')+'><th>'+label+'</th><td>'+fmtKWD(val)+'</td></tr>'; };
   const html = lines.map(function(l){
     const p = l.parts || {};
+    const pl = paidLeaveInMonth(l.emp.id, m);
     const earnTotal = round3(l.gross + l.bonus + l.repay);
     const dedTotal = round3(l.unpaid + l.loan + l.other + l.defer);
     let h = '<section class="prt slip">';
@@ -2786,6 +2798,7 @@ function printPayslips(empId, month){
       (l.emp.civilId ? '<tr><th>'+t('doc_civil_id')+'</th><td>'+numSpan(escapeHtml(l.emp.civilId))+'</td></tr>' : '')+
       (l.emp.bankAccount ? '<tr><th>'+t('bank_account')+'</th><td><bdi dir="ltr">'+escapeHtml(l.emp.bankCode||'')+' '+escapeHtml(maskAccount(l.emp.bankAccount))+'</bdi></td></tr>' : '')+
       '<tr><th>'+t('slip_days')+'</th><td>'+numSpan(l.workedDays)+' / '+numSpan(l.monthDays)+'</td></tr>'+
+      (pl ? '<tr><th>'+t('slip_leave')+'</th><td>'+numSpan(pl.days)+' '+t('day_suffix')+' — '+fmtDate(pl.from)+' ← '+fmtDate(pl.to)+'</td></tr>' : '')+
     '</table>';
     h += '<div class="slip-cols"><div><h2>'+t('slip_earnings')+'</h2><table class="prt-list">'+
       row(t('drw_basic'), p.basic||0)+ (p.housing?row(t('drw_housing'), p.housing):'')+ (p.transport?row(t('drw_transport'), p.transport):'')+ (p.allowance?row(t('drw_other'), p.allowance):'')+
@@ -2797,6 +2810,7 @@ function printPayslips(empId, month){
       (dedTotal ? '' : '<tr><th>—</th><td>—</td></tr>')+
       row(t('slip_total_ded'), dedTotal, 'tot')+'</table></div></div>';
     h += '<div class="slip-net"><span>'+t('pay_net')+'</span><b>'+fmtKWD(l.net)+'</b></div>';
+    if(pl) h += '<p class="prt-legal">'+t('slip_leave_note')+'</p>';
     if(l.defer) h += '<p class="prt-legal">'+t('slip_defer_note').replace('{a}', fmtKWD(l.defer).replace(/<[^>]+>/g,''))+'</p>';
     h += '<div class="prt-sign"><div>'+t('prt_sign_employee')+'</div><div>'+t('prt_sign_employer')+'</div></div>';
     h += '<footer class="prt-foot">'+t('prt_footer')+'</footer></section>';
@@ -4465,6 +4479,9 @@ async function resetAllData(){
    Punches per month live in attendance_months; settings + device-ID mapping in attendance_config. */
 Object.assign(TR, {
   nav_att: {ar:'الحضور والبصمة', en:'Attendance'},
+  pay_on_leave: {ar:'في إجازة مدفوعة {n} يوم من {m}: المبلغ راتب الإجازة', en:'On paid leave {n} of {m} days: this is leave pay'},
+  slip_leave: {ar:'إجازة مدفوعة خلال الشهر', en:'Paid leave this month'},
+  slip_leave_note: {ar:'المبلغ المستحق عن أيام الإجازة هو راتب الإجازة السنوية المدفوعة (قانون العمل م70).', en:'The amount for the leave days is paid annual leave pay (Labour Law Art. 70).'},
   att_title: {ar:'الحضور والبصمة', en:'Attendance'},
   att_upload: {ar:'رفع ملف البصمة', en:'Upload fingerprint file'},
   att_settings: {ar:'إعدادات الدوام', en:'Work hours settings'},
