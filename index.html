@@ -1927,9 +1927,9 @@ function leaveAccruedFor(emp, asOf){
   }
   return round2(calcYears(emp.hireDate, asOf) * 30);
 }
-/* Art. 69: sick leave per calendar year — 15 days full pay, 10 at 3/4, 10 at 1/2, 10 at 1/4, then up to 30 unpaid.
+/* Sick leave per calendar year — 15 days full pay, then each extra day deducted at the daily wage.
    Partial pay is stored as "unpaid-equivalent" days so payroll deducts it at the leave daily rate. */
-const SICK_TIERS = [[15,1],[10,0.75],[10,0.5],[10,0.25],[Infinity,0]];
+const SICK_TIERS = [[15,1],[Infinity,0]]; // company policy: 15 full-pay sick days per year, then the daily wage is deducted
 function sickUsedBefore(empId, dateFrom, excludeId){
   const y = String(dateFrom||'').slice(0,4);
   return state.leaveRecords.filter(function(r){ return r.employeeId===empId && r.kind==='sick' && r.id!==excludeId && String(r.dateFrom).slice(0,4)===y && r.dateFrom < dateFrom; })
@@ -4524,7 +4524,7 @@ Object.assign(TR, {
   sick_deduct_eq: {ar:'يعادل خصم أيام', en:'Equivalent deducted days'},
   sick_this_year: {ar:'إجازات مرضية {y}', en:'Sick leave {y}'},
   sick_full_left: {ar:'متبقٍ بأجر كامل {n}', en:'{n} full-pay days left'},
-  leave_sick_hint: {ar:'الإجازة المرضية لا تنقص من الإجازة السنوية. في السنة: أول 15 يوماً بأجر كامل، ثم 10 بثلاثة أرباع، ثم 10 بالنصف، ثم 10 بالربع، وبعدها بدون أجر (قانون العمل م69). سجّل العذر الطبي في الملاحظات.', en:'Sick leave does not reduce annual leave. Each year: first 15 days full pay, then 10 at three-quarters, 10 at half, 10 at a quarter, then unpaid (Labour Law Art. 69). Note the medical certificate.'},
+  leave_sick_hint: {ar:'الإجازة المرضية لا تنقص من الإجازة السنوية. لكل موظف 15 يوماً مرضية في السنة بدون خصم، وما زاد يُخصم بيوميته حسب راتبه. سجّل العذر الطبي في الملاحظات.', en:'Sick leave does not reduce annual leave. Each employee has 15 sick days a year without deduction; extra days are deducted at the daily wage. Note the medical certificate.'},
   pay_on_leave: {ar:'في إجازة مدفوعة {n} يوم من {m}: المبلغ راتب الإجازة', en:'On paid leave {n} of {m} days: this is leave pay'},
   slip_leave: {ar:'إجازة مدفوعة خلال الشهر', en:'Paid leave this month'},
   slip_leave_note: {ar:'المبلغ المستحق عن أيام الإجازة هو راتب إجازة مدفوعة.', en:'The amount for the leave days is paid leave pay.'},
