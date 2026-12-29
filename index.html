@@ -915,6 +915,7 @@ const SUPABASE_KEY = 'sb_publishable_49RpfYoLoWWwKePqNzO6VQ_TEGhj8fo';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const ADMIN_EMAIL = 'reem@primekw.net';
 let currentCompanyName = '';
+let leavePolicy = 'accrue'; // 'accrue' (balance carries over) | 'reset' (30 days per calendar year, unused days lapse)
 let hasOpeningLeaveCols = false;
 let hasDocCols = false;
 let currentSubscription = null, currentUserEmail = '';
@@ -1867,10 +1868,11 @@ function computeEmployeeDerived(emp){
   const leavePayBasis = emp.leavePayBasis === 'basic' ? emp.basic : currentSalary;
   const dailyRate = leavePayBasis / 30;
   // Leave: 2.5 days accrued per month worked (30 days/year — Kuwait Labor Law Art. 70)
-  const leaveAccrued = leaveAccruedFor(emp, asOfDate);
   const empLeaveRecords = state.leaveRecords.filter(function(r){ return r.employeeId===emp.id; });
+  const leaveYear = (asOfDate || todayStr()).slice(0,4);
+  const leaveAccrued = leavePolicy==='reset' ? yearEntitlement(emp, leaveYear) : leaveAccruedFor(emp, asOfDate);
   // Only PAID days reduce the accrued balance — unpaid days are absence beyond entitlement, tracked separately.
-  const leaveTaken = empLeaveRecords.filter(function(r){ return countsTowardBalance(emp, r); }).reduce(function(s,r){ return s+safeNum(r.paidDays!=null?r.paidDays:r.days); }, 0);
+  const leaveTaken = leavePolicy==='reset' ? yearTaken(emp, leaveYear, null) : empLeaveRecords.filter(function(r){ return countsTowardBalance(emp, r); }).reduce(function(s,r){ return s+safeNum(r.paidDays!=null?r.paidDays:r.days); }, 0);
   const leaveUnpaidDays = empLeaveRecords.reduce(function(s,r){ return s+safeNum(r.unpaidDays||0); }, 0);
   const leaveUnpaidDeduction = round3(dailyRate * leaveUnpaidDays);
   const leaveBalance = Math.max(0, leaveAccrued - leaveTaken);
@@ -1921,6 +1923,22 @@ function docBadge(dateStr){
 }
 
 /* Leave accrual: 30 working days/year from the hire date, or from an opening balance set when moving from another system */
+/* Yearly-reset policy: 30 days per calendar year (pro-rated in the hire year); unused days lapse at year end.
+   A leave belongs to the year it starts in. */
+function yearEntitlement(emp, year){
+  const y = String(year);
+  if(emp.hireDate && emp.hireDate.slice(0,4)===y){
+    const end = new Date(+y, 11, 31), start = new Date(emp.hireDate);
+    return round2(Math.max(0, (end - start) / 86400000 + 1) / (((+y%4===0 && +y%100!==0) || +y%400===0) ? 366 : 365) * 30);
+  }
+  if(emp.hireDate && emp.hireDate.slice(0,4) > y) return 0;
+  return 30;
+}
+function yearTaken(emp, year, excludeId){
+  const y = String(year);
+  return state.leaveRecords.filter(function(r){ return r.employeeId===emp.id && r.id!==excludeId && r.kind!=='sick' && String(r.dateFrom).slice(0,4)===y; })
+    .reduce(function(s,r){ return s+safeNum(r.paidDays!=null?r.paidDays:r.days); }, 0);
+}
 function leaveAccruedFor(emp, asOf){
   if(emp.leaveOpeningBalance!=null && emp.leaveOpeningDate){
     return round2(emp.leaveOpeningBalance + calcYears(emp.leaveOpeningDate, asOf) * 30);
@@ -1963,6 +1981,7 @@ function inFirstSixMonths(emp, dateFrom){
 function paidAvailableFor(empId, dateFrom, excludeRecordId){
   const emp = state.employees.find(function(e){ return e.id===empId; });
   if(!emp || inFirstSixMonths(emp, dateFrom)) return 0;
+  if(leavePolicy==='reset'){ const y = String(dateFrom || todayStr()).slice(0,4); return Math.max(0, yearEntitlement(emp, y) - yearTaken(emp, y, excludeRecordId)); }
   return leaveBalanceExcluding(empId, excludeRecordId);
 }
 /* Available leave balance for an employee EXCLUDING a specific record (used when editing that record) */
@@ -3927,7 +3946,8 @@ function renderLeaveShell(){
 
   let html = '';
   html += tabToolbar(t('leave_title'), null,
-    '<select class="filter-select" id="leaveFilterEmp" aria-label="'+t('filter_all_employees')+'">'+opts+'</select>',
+    '<select class="filter-select" id="leaveFilterEmp" aria-label="'+t('filter_all_employees')+'">'+opts+'</select>'+
+    '<select class="filter-select" id="leavePolicySel" aria-label="'+t('leave_policy')+'" title="'+t('leave_policy')+'"><option value="accrue"'+(leavePolicy!=='reset'?' selected':'')+'>'+t('leave_policy_accrue')+'</option><option value="reset"'+(leavePolicy==='reset'?' selected':'')+'>'+t('leave_policy_reset')+'</option></select>',
     '<button class="btn-primary" data-action="open-add-leave">'+t('btn_add_leave')+'</button>');
   if(!uiState.leaveFilterEmp) html += leaveBalancesHtml();
 
@@ -4510,6 +4530,9 @@ async function resetAllData(){
    Punches per month live in attendance_months; settings + device-ID mapping in attendance_config. */
 Object.assign(TR, {
   nav_att: {ar:'الحضور والبصمة', en:'Attendance'},
+  leave_policy: {ar:'سياسة رصيد الإجازة', en:'Leave balance policy'},
+  leave_policy_accrue: {ar:'الرصيد يتراكم', en:'Balance carries over'},
+  leave_policy_reset: {ar:'30 يوم سنوياً (يتصفّر)', en:'30 days/year (resets)'},
   leave_kind: {ar:'نوع الإجازة', en:'Leave type'},
   leave_kind_annual: {ar:'سنوية (تُخصم من الرصيد)', en:'Annual (uses balance)'},
   leave_kind_sick: {ar:'مرضية مدفوعة (لا تُخصم من الرصيد)', en:'Paid sick leave (does not use balance)'},
@@ -5487,6 +5510,14 @@ document.addEventListener('change', function(e){
   }
   if(e.target.id==='loanFilterEmp'){ uiState.loanFilterEmp = e.target.value; renderLoansRows(); }
   else if(e.target.id==='eosFilterEmp'){ uiState.eosFilterEmp = e.target.value; renderEosRows(); }
+  else if(e.target.id==='leavePolicySel'){
+    const v = e.target.value==='reset' ? 'reset' : 'accrue', prev = leavePolicy;
+    leavePolicy = v; renderLeaveShell();
+    sb.auth.updateUser({data:{leave_policy:v}}).then(function(r){
+      if(r.error){ leavePolicy = prev; renderLeaveShell(); writeFailed(t('err_save_generic'), r.error); return; }
+      toast(t('toast_saved'));
+    });
+  }
   else if(e.target.id==='leaveFilterEmp'){
     uiState.leaveFilterEmp = e.target.value;
     renderLeaveShell();
@@ -5574,6 +5605,7 @@ async function bootApp(){
     }
   }
   currentCompanyName = (user && user.user_metadata && user.user_metadata.company_name) || '';
+  leavePolicy = (user && user.user_metadata && user.user_metadata.leave_policy==='reset') ? 'reset' : 'accrue';
   currentUserEmail = user.email || '';
   var sub = document.querySelector('.brand .titles p');
   if(sub && currentCompanyName){ sub.removeAttribute('data-i18n'); sub.textContent = currentCompanyName; sub.setAttribute('dir','auto'); }
